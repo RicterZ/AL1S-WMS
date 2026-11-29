@@ -1,3 +1,4 @@
+import { hierarchyOptions } from "./HierarchyOptions.js";
 import {ConsumptionFields} from "./ConsumptionFields.js";
 import type {Home, SetupStatus} from "./webTypes.js";
 import { AvatarIcon,BrandWordmark,TransactionRow,UnitOptions } from "./AppElements.js";
@@ -1806,12 +1807,7 @@ export function App() {
             <label>
               {t("类型")}
               <select name="category" defaultValue={detailItem.category}>
-                {selectCategoryOptions.map((category) => (
-                  <option key={category.id} value={category.name}>
-                    {"　".repeat(category.depth)}
-                    {categoryLabel(category.name)}
-                  </option>
-                ))}
+                {hierarchyOptions(selectCategoryOptions, "name", categoryLabel)}
               </select>
             </label>
             <ConsumptionFields key={detailItem.id} consumptionType={detailItem.consumptionType} openedShelfLifeDays={detailItem.openedShelfLifeDays}/>
@@ -1860,12 +1856,7 @@ export function App() {
                 defaultValue={detailItem.locationId || ""}
               >
                 <option value="">{t("暂不指定")}</option>
-                {locationOptions.map((location) => (
-                  <option key={location.id} value={location.id}>
-                    {"　".repeat(location.depth)}
-                    {location.name}
-                  </option>
-                ))}
+                {hierarchyOptions(locationOptions)}
               </select>
             </label>
             <IconPicker initial={detailItem.icon} />
@@ -1924,17 +1915,10 @@ export function App() {
                   {t("一级")}
                   {editTreeNode.kind === "location" ? t("地点") : t("分类")}
                 </option>
-                {(editTreeNode.kind === "location"
-                  ? locationOptions
-                  : categoryOptions
-                )
-                  .filter((node) => node.id !== editTreeNode.id)
-                  .map((node) => (
-                    <option key={node.id} value={node.id}>
-                      {"　".repeat(node.depth)}
-                      {node.name}
-                    </option>
-                  ))}
+                {hierarchyOptions(
+                  (editTreeNode.kind === "location" ? locationOptions : categoryOptions)
+                    .filter(node => node.id !== editTreeNode.id),
+                )}
               </select>
             </label>
             <button className="primary full">{t("保存修改")}</button>

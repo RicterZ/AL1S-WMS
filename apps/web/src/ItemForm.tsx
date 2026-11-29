@@ -1,3 +1,4 @@
+import { hierarchyOptions } from "./HierarchyOptions.js";
 import {ConsumptionFields} from "./ConsumptionFields.js";
 import { X } from "lucide-react";
 import type * as React from "react";
@@ -122,12 +123,7 @@ export function ItemForm({
         <label>
           {t("类型")}
           <select name="category" defaultValue={prefillCategory || "其他"}>
-            {selectCategoryOptions.map((category) => (
-              <option key={category.id} value={category.name}>
-                {"　".repeat(category.depth)}
-                {categoryLabel(category.name)}
-              </option>
-            ))}
+            {hierarchyOptions(selectCategoryOptions, "name", categoryLabel)}
           </select>
         </label>
         <ConsumptionFields/>
@@ -199,12 +195,7 @@ export function ItemForm({
           {t("存放地点")}
           <select name="locationId" defaultValue={prefillLocationId}>
             <option value="">{t("暂不指定")}</option>
-            {locationOptions.map((location) => (
-              <option key={location.id} value={location.id}>
-                {"　".repeat(location.depth)}
-                {location.name}
-              </option>
-            ))}
+            {hierarchyOptions(locationOptions)}
           </select>
         </label>
         <IconPicker />

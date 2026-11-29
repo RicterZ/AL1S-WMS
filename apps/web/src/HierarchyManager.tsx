@@ -1,3 +1,4 @@
+import { hierarchyOptions } from "./HierarchyOptions.js";
 import type { FormEvent } from "react";
 import i18n from "./i18n/index.js";
 import { categoryLabel } from "./systemLabels.js";
@@ -59,12 +60,7 @@ export function HierarchyManager({
           onChange={(event) => onParentChange(event.target.value)}
         >
           <option value="">{t(text.root)}</option>
-          {options.map((node) => (
-            <option key={node.id} value={node.id}>
-              {"　".repeat(node.depth)}
-              {kind === "category" ? categoryLabel(node.name) : node.name}
-            </option>
-          ))}
+          {hierarchyOptions(options, "id", kind === "category" ? categoryLabel : undefined)}
         </select>
         <button className="primary">{t(text.add)}</button>
       </form>

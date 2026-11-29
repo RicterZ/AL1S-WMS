@@ -1,3 +1,5 @@
+import { hierarchyOptions } from "./HierarchyOptions.js";
+import { flattenHierarchy } from "./hierarchy.js";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { apiFetch } from "./i18n/apiFetch.js";
@@ -138,7 +140,7 @@ export function LocationMinimums({ homeId, items, locations, stock, onTransfer }
           <option value="">{t("请选择")}</option>{items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select></label>
         <label>{t("存放地点")}<select required value={locationId} onChange={event => setLocationId(event.target.value)}>
-          <option value="">{t("请选择")}</option>{locations.map(location => <option key={location.id} value={location.id}>{location.name}</option>)}
+          <option value="">{t("请选择")}</option>{hierarchyOptions(flattenHierarchy(locations))}
         </select></label>
         <label>{t("位置最低量")}<input type="number" min="0" step="0.01" required value={minimum} onChange={event => setMinimum(event.target.value)} /></label>
         <button type="submit" disabled={busy || loading}>{busy ? t("处理中…") : t("保存")}</button>

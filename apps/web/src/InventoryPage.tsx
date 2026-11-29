@@ -1,3 +1,4 @@
+import { hierarchyOptions } from "./HierarchyOptions.js";
 import { ArrowLeft, ArrowRight, Search, SlidersHorizontal } from "lucide-react";
 import type * as React from "react";
 import { itemIconFor, MaterialIcon } from "./Icons.js";
@@ -233,12 +234,7 @@ export function InventoryPage({
               onChange={(event) => setCategoryFilter(event.target.value)}
             >
               <option value="">{t("全部分类")}</option>
-              {categoryOptions.map((category) => (
-                <option key={category.id} value={category.name}>
-                  {"　".repeat(category.depth)}
-                  {categoryLabel(category.name)}
-                </option>
-              ))}
+              {hierarchyOptions(categoryOptions, "name", categoryLabel)}
             </select>
           </label>
           <label>
@@ -248,12 +244,7 @@ export function InventoryPage({
               onChange={(event) => setLocationFilter(event.target.value)}
             >
               <option value="">{t("全部地点")}</option>
-              {locationOptions.map((location) => (
-                <option key={location.id} value={location.id}>
-                  {"　".repeat(location.depth)}
-                  {location.name}
-                </option>
-              ))}
+              {hierarchyOptions(locationOptions)}
             </select>
           </label>
           <label>

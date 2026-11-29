@@ -1,3 +1,4 @@
+import { hierarchyOptions } from "./HierarchyOptions.js";
 import {ConsumptionFields} from "./ConsumptionFields.js";
 import { X } from "lucide-react";
 import type * as React from "react";
@@ -127,12 +128,7 @@ export function EditShoppingDialog({
             }
             disabled={Boolean(linkedEditShoppingItem)}
           >
-            {selectCategoryOptions.map((category) => (
-              <option key={category.id} value={category.name}>
-                {"　".repeat(category.depth)}
-                {categoryLabel(category.name)}
-              </option>
-            ))}
+            {hierarchyOptions(selectCategoryOptions, "name", categoryLabel)}
           </select>
         </label>
         <label>
@@ -148,12 +144,7 @@ export function EditShoppingDialog({
             disabled={Boolean(linkedEditShoppingItem)}
           >
             <option value="">{t("暂不指定")}</option>
-            {locationOptions.map((location) => (
-              <option key={location.id} value={location.id}>
-                {"　".repeat(location.depth)}
-                {location.name}
-              </option>
-            ))}
+            {hierarchyOptions(locationOptions)}
           </select>
         </label>
         <div className="form-row">

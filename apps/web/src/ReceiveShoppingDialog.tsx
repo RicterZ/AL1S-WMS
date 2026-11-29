@@ -1,3 +1,4 @@
+import { hierarchyOptions } from "./HierarchyOptions.js";
 import { X } from "lucide-react";
 import type * as React from "react";
 import { FormEvent } from "react";
@@ -98,12 +99,7 @@ export function ReceiveShoppingDialog({
             }
             required
           >
-            {locationOptions.map((location) => (
-              <option key={location.id} value={location.id}>
-                {"　".repeat(location.depth)}
-                {location.name}
-              </option>
-            ))}
+            {hierarchyOptions(locationOptions)}
           </select>
         </label>
         <div className="form-row">

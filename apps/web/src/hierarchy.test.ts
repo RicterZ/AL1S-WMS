@@ -1,3 +1,5 @@
+import {renderToStaticMarkup} from "react-dom/server";
+import {hierarchyOptions} from "./HierarchyOptions.js";
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {flattenHierarchy,summarizeHierarchy} from "./hierarchy.js";
@@ -33,4 +35,12 @@ test("descendant collection supports multiple or missing roots and terminates on
   assert.deepEqual([...descendantIds([...nodes].reverse(),["root","missing"])],["root","missing","child","leaf"]);
   assert.deepEqual([...descendantIds(nodes,[])],[]);
   assert.deepEqual([...descendantIds([{id:"a",parentId:"b"},{id:"b",parentId:"a"}],["a"])],["a","b"]);
+});
+
+test("select options keep depth and submission values after excluding a parent",()=>{
+  const options=flattenHierarchy(nodes).filter(node=>node.id!=="root").slice(0,2);
+  assert.equal(renderToStaticMarkup(hierarchyOptions(options)),
+    '<option value="child">　Child</option><option value="leaf">　　Leaf</option>');
+  assert.equal(renderToStaticMarkup(hierarchyOptions(options,"name",name=>name.toUpperCase())),
+    '<option value="Child">　CHILD</option><option value="Leaf">　　LEAF</option>');
 });

@@ -1,3 +1,4 @@
+import { hierarchyOptions } from "./HierarchyOptions.js";
 import { X } from "lucide-react";
 import type * as React from "react";
 import { FormEvent } from "react";
@@ -73,16 +74,11 @@ export function StockDialog({
             value={stockLocationId}
             onChange={(event) => { if(stockTargetLocationId===stockLocationId)setStockTargetLocationId(event.target.value);setStockLocationId(event.target.value); }}
           >
-            {locationOptions.map((location) => (
-              <option key={location.id} value={location.id}>
-                {"　".repeat(location.depth)}
-                {location.name}
-              </option>
-            ))}
+            {hierarchyOptions(locationOptions)}
           </select>
         </label>
         {stockAction.type === "issue" && stockAction.item.consumptionType === "long_term_consumable" && (
-          <label>{t("开封后使用地点")}<select name="targetLocationId" value={stockTargetLocationId} onChange={event=>setStockTargetLocationId(event.target.value)}>{locations.map(location=><option key={location.id} value={location.id}>{location.name}</option>)}</select></label>
+          <label>{t("开封后使用地点")}<select name="targetLocationId" value={stockTargetLocationId} onChange={event=>setStockTargetLocationId(event.target.value)}>{hierarchyOptions(locationOptions)}</select></label>
         )}
         {stockAction.type === "receipt" ? (
           <BatchFields title={t("新入库批次（可选）")} />
