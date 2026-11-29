@@ -2,6 +2,7 @@ import type * as React from "react";
 import { TransactionRow } from "./AppElements.js";
 import { itemIconFor, MaterialIcon } from "./Icons.js";
 import { LocationLink } from "./LocationLink.js";
+import { canTransfer, type LocationMinimum } from "./LocationMinimums.js";
 import { TransactionPagination } from "./TransactionPagination.js";
 import { openedExpiryForDisplay } from "./displayDates.js";
 import i18n, { displayUnit } from "./i18n/index.js";
@@ -40,6 +41,8 @@ type DashboardPageProps = {
   busy: boolean;
   categorySummary: (Category & { count: number; depth: number })[];
   locationSummary: (Location & { count: number; depth: number })[];
+  locationShortages: LocationMinimum[];
+  openLocationTransfer: (row: LocationMinimum) => void;
 };
 export function DashboardPage({
   navigate,
@@ -61,6 +64,8 @@ export function DashboardPage({
   busy,
   categorySummary,
   locationSummary,
+  locationShortages,
+  openLocationTransfer,
 }: DashboardPageProps) {
   return (
     <>
@@ -163,6 +168,36 @@ export function DashboardPage({
           </section>
         </div>
         <aside className="dashboard-side">
+          {locationShortages.length > 0 && (
+            <section className="panel dashboard-shopping">
+              <div className="panel-head">
+                <div>
+                  <h2>{t("需调拨")}</h2>
+                  <p className="muted">{t("这些位置低于常备量，可从其他位置移入")}</p>
+                </div>
+              </div>
+              <div className="dashboard-list">
+                {locationShortages.map((row) => (
+                  <button
+                    type="button"
+                    className="dashboard-list-row"
+                    key={`${row.itemId}:${row.locationId}`}
+                    onClick={() => canTransfer(row) ? openLocationTransfer(row) : openItemDetail(row.itemId)}
+                  >
+                    <span>
+                      <strong>{row.itemName}</strong>
+                      <small>
+                        {row.locationName} · {t("其他位置共 {{quantity}}", { quantity: `${row.availableElsewhere} ${displayUnit(row.baseUnit)}` })}
+                      </small>
+                    </span>
+                    <b>
+                      {t("缺 {{quantity}}", { quantity: `${row.shortage} ${displayUnit(row.baseUnit)}` })}
+                    </b>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
           <section className="panel dashboard-shopping">
             <div className="panel-head">
               <div>

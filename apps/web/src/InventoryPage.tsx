@@ -4,8 +4,7 @@ import type * as React from "react";
 import { itemIconFor, MaterialIcon } from "./Icons.js";
 import { InventoryMoreActions } from "./InventoryMoreActions.js";
 import { LocationLink } from "./LocationLink.js";
-import { LocationMinimums } from "./LocationMinimums.js";
-import { getHomeId } from "./apiClient.js";
+import { LocationShortageBadges, type LocationMinimum } from "./LocationMinimums.js";
 import { PageSizeSelect } from "./PageSizeSelect.js";
 import { formatDateTime, openedExpiryForDisplay } from "./displayDates.js";
 import { formatMoney } from "./formatMoney.js";
@@ -25,6 +24,8 @@ const t = i18n.t.bind(i18n);
 type InventoryPageProps = {
   toggleReplenishment?: (item: Item) => void;
   openTransfer: (item: Item) => void;
+  locationShortages: LocationMinimum[];
+  openLocationTransfer: (row: LocationMinimum) => void;
   stockStatusFilter: string;
   expiryFilter: string;
   setStockStatusFilter: React.Dispatch<React.SetStateAction<string>>;
@@ -88,6 +89,8 @@ type InventoryPageProps = {
 export function InventoryPage({
   toggleReplenishment,
   openTransfer,
+  locationShortages,
+  openLocationTransfer,
   stockStatusFilter,
   expiryFilter,
   setStockStatusFilter,
@@ -135,7 +138,6 @@ export function InventoryPage({
 }: InventoryPageProps) {
   return (
     <section className="count-workspace">
-      <LocationMinimums homeId={getHomeId()} items={items} locations={locations} stock={stock} onTransfer={openTransfer}/>
       <div className="count-summary" aria-label={t("库存状态概览")}>
         <button
           className={!stockStatusFilter && !expiryFilter ? "active" : ""}
@@ -378,6 +380,7 @@ export function InventoryPage({
                         <span className={`stock-status ${item.replenishmentPaused && stockStatus.level === "empty" ? "paused" : stockStatus.level}`}>
                           {stockStatus.label}
                         </span>
+                        <LocationShortageBadges rows={locationShortages.filter(row=>row.itemId===item.id&&row.locationId===item.locationId)} onTransfer={openLocationTransfer}/>
                       </td>
                       <td><LocationLink page="count" locationId={item.locationId}>{item.locationName || t("未指定")}</LocationLink></td>
                       <td>

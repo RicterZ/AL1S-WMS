@@ -62,6 +62,7 @@ import { useTranslation } from "react-i18next";
 import { BarcodeScanner } from "./BarcodeScanner.js";
 import { Batches } from "./Batches.js";
 import { ItemDetail } from "./ItemDetail.js";
+import { loadLocationMinimums, transferSourceFor, type LocationMinimum } from "./LocationMinimums.js";
 import { budgetAllocations,completeBudgetTree,setBudgetAllocation } from "./budgetTree.js";
 import { descendantIds,flattenHierarchy,summarizeHierarchy } from "./hierarchy.js";
 import { categoryLabel,channelLabel } from "./systemLabels.js";
@@ -86,6 +87,8 @@ export function App() {
   const [editingHome, setEditingHome] = useState<Home | null>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [stock, setStock] = useState<Stock[]>([]);
+  const [locationMinimums,setLocationMinimums]=useState<LocationMinimum[]>([]);
+  const [locationMinimumRevision,setLocationMinimumRevision]=useState(0);
   const [openedConsumables,setOpenedConsumables]=useState<OpenedConsumable[]>([]);
   const [exhaustTarget,setExhaustTarget]=useState<OpenedConsumable|null>(null);
   const [locations, setLocations] = useState<Location[]>([]);
@@ -407,6 +410,10 @@ export function App() {
       })
       .catch((error) => setNotice(error.message));
   }, [authenticated]);
+  useEffect(()=>{if(!authenticated)return;const controller=new AbortController();loadLocationMinimums(getHomeId(),controller.signal).then(setLocationMinimums).catch(()=>{if(!controller.signal.aborted)setLocationMinimums([]);});return()=>controller.abort();},[authenticated,items,locations,stock,locationMinimumRevision]);
+  const locationShortages=locationMinimums.filter(row=>row.shortage>0);
+  const openTransfer=(item:Item)=>{setOpenedTransfer(null);setWorkflowItem(item);setWorkflowDialog("transfer");};
+  const openLocationTransfer=(row:LocationMinimum)=>{const item=transferSourceFor(row,items,stock);if(item)openTransfer(item);};
   const balanceFor = (itemId: string) =>
     roundQuantity(stock
       .filter((row) => row.itemId === itemId)
@@ -1468,7 +1475,7 @@ export function App() {
         </div>
       </header>
       <main>
-        {itemDetailId&&<ItemDetail homeId={getHomeId()} item={items.find(item=>item.id===itemDetailId)??{id:itemDetailId,name:t("物资"),sku:"",category:t("未分类"),baseUnit:t("个"),reorderPoint:0,reorderQuantity:0}} currency={financialSummary?.currency??"CNY"} onToggleReplenishment={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)void toggleReplenishment(item);}} busy={busy} batchRevision={batchRevision} onBack={closeItemDetail} onEdit={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)setDetailItem(item);}} onIssue={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)openStockAction("issue",item);}} onEditBatch={batchId=>{const item=items.find(current=>current.id===itemDetailId);if(item){setInitialBatchId(batchId);setBatchItem(item);}}}/>}
+        {itemDetailId&&<ItemDetail homeId={getHomeId()} item={items.find(item=>item.id===itemDetailId)??{id:itemDetailId,name:t("物资"),sku:"",category:t("未分类"),baseUnit:t("个"),reorderPoint:0,reorderQuantity:0}} currency={financialSummary?.currency??"CNY"} onToggleReplenishment={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)void toggleReplenishment(item);}} busy={busy} batchRevision={batchRevision} locations={locations} locationMinimums={locationMinimums.filter(row=>row.itemId===itemDetailId)} onLocationMinimumSaved={()=>setLocationMinimumRevision(value=>value+1)} onLocationTransfer={openLocationTransfer} onBack={closeItemDetail} onEdit={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)setDetailItem(item);}} onIssue={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)openStockAction("issue",item);}} onEditBatch={batchId=>{const item=items.find(current=>current.id===itemDetailId);if(item){setInitialBatchId(batchId);setBatchItem(item);}}}/>}
         <div className="page-content" hidden={Boolean(itemDetailId)}>
         <section className="welcome">
           <div>
@@ -1630,10 +1637,10 @@ export function App() {
           </section>
         )}
         {activePage === "home" && !logView && (
-          <DashboardPage navigate={navigate} dashboardItems={dashboardItems} displayStatusFor={displayStatusFor} openItemDetail={openItemDetail} balanceFor={balanceFor} pagedTransactions={pagedTransactions} transactionTotal={transactionTotal} transactionPageSize={transactionPageSize} setTransactionPageSize={setTransactionPageSize} setTransactionPage={setTransactionPage} transactionPage={transactionPage} transactionPageCount={transactionPageCount} shoppingItems={shoppingItems} openedConsumables={openedConsumables} exhaustOpened={setExhaustTarget} moveOpened={moveOpened} busy={busy} categorySummary={categorySummary} locationSummary={locationSummary} />
+          <DashboardPage navigate={navigate} dashboardItems={dashboardItems} displayStatusFor={displayStatusFor} openItemDetail={openItemDetail} balanceFor={balanceFor} pagedTransactions={pagedTransactions} transactionTotal={transactionTotal} transactionPageSize={transactionPageSize} setTransactionPageSize={setTransactionPageSize} setTransactionPage={setTransactionPage} transactionPage={transactionPage} transactionPageCount={transactionPageCount} shoppingItems={shoppingItems} openedConsumables={openedConsumables} exhaustOpened={setExhaustTarget} moveOpened={moveOpened} busy={busy} categorySummary={categorySummary} locationSummary={locationSummary} locationShortages={locationShortages} openLocationTransfer={openLocationTransfer} />
         )}
         {!countView && !logView && activePage === "count" && (
-          <InventoryPage locations={locations} stock={stock} toggleReplenishment={toggleReplenishment} openTransfer={item=>{setOpenedTransfer(null);setWorkflowItem(item);setWorkflowDialog("transfer");}} stockStatusFilter={stockStatusFilter} expiryFilter={expiryFilter} setStockStatusFilter={setStockStatusFilter} setExpiryFilter={setExpiryFilter} items={items} belowStockCount={belowStockCount} criticalStockCount={criticalStockCount} emptyStockCount={emptyStockCount} expiringItems={expiringItems} openedConsumables={openedConsumables} openItemDetail={openItemDetail} busy={busy} setExhaustTarget={setExhaustTarget} moveOpened={moveOpened} inventorySort={inventorySort} filtered={filtered} query={query} setQuery={setQuery} categoryFilter={categoryFilter} setCategoryFilter={setCategoryFilter} categoryOptions={categoryOptions} locationFilter={locationFilter} setLocationFilter={setLocationFilter} locationOptions={locationOptions} setInventorySort={setInventorySort} pagedItems={pagedItems} displayStatusFor={displayStatusFor} replenishmentFor={replenishmentFor} balanceFor={balanceFor} financialSummary={financialSummary} openStockAction={openStockAction} setBatchItem={setBatchItem} setDetailItem={setDetailItem} confirmDelete={confirmDelete} setMobileAction={setMobileAction} pageSize={pageSize} setPageSize={setPageSize} setPage={setPage} pageStart={pageStart} pageEnd={pageEnd} page={page} pageCount={pageCount} />
+          <InventoryPage locations={locations} stock={stock} toggleReplenishment={toggleReplenishment} openTransfer={openTransfer} locationShortages={locationShortages} openLocationTransfer={openLocationTransfer} stockStatusFilter={stockStatusFilter} expiryFilter={expiryFilter} setStockStatusFilter={setStockStatusFilter} setExpiryFilter={setExpiryFilter} items={items} belowStockCount={belowStockCount} criticalStockCount={criticalStockCount} emptyStockCount={emptyStockCount} expiringItems={expiringItems} openedConsumables={openedConsumables} openItemDetail={openItemDetail} busy={busy} setExhaustTarget={setExhaustTarget} moveOpened={moveOpened} inventorySort={inventorySort} filtered={filtered} query={query} setQuery={setQuery} categoryFilter={categoryFilter} setCategoryFilter={setCategoryFilter} categoryOptions={categoryOptions} locationFilter={locationFilter} setLocationFilter={setLocationFilter} locationOptions={locationOptions} setInventorySort={setInventorySort} pagedItems={pagedItems} displayStatusFor={displayStatusFor} replenishmentFor={replenishmentFor} balanceFor={balanceFor} financialSummary={financialSummary} openStockAction={openStockAction} setBatchItem={setBatchItem} setDetailItem={setDetailItem} confirmDelete={confirmDelete} setMobileAction={setMobileAction} pageSize={pageSize} setPageSize={setPageSize} setPage={setPage} pageStart={pageStart} pageEnd={pageEnd} page={page} pageCount={pageCount} />
         )}
         {activePage === "count" && !logView && (
           <section className="panel recent-log">

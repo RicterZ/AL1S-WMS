@@ -12,7 +12,7 @@ Object.defineProperty(globalThis, "document", {
   configurable: true,
   value: { documentElement: { lang: "" } },
 });
-const { LocationMinimumRows, LocationMinimums } = await import("./LocationMinimums.js");
+const { LocationMinimumRows, ItemLocationMinimums, LocationShortageBadges, transferSourceFor } = await import("./LocationMinimums.js");
 const { default: i18n } = await import("./i18n/index.js");
 
 const tea: LocationMinimum = {
@@ -49,17 +49,34 @@ test("a satisfied location shows no transfer prompt and mutation controls disabl
   assert.equal((busy.match(/disabled=""/g) ?? []).length, 3);
 });
 
-test("English settings and reminder actions use translated labels", async () => {
+test("inventory badges are clickable only when stock elsewhere can be moved", () => {
+  const html = renderToStaticMarkup(createElement(LocationShortageBadges, {
+    rows: [tea, { ...tea, locationId: "bedroom", locationName: "卧室", shortage: 1, availableElsewhere: 0 }], onTransfer: () => {},
+  }));
+  assert.match(html, /<button[^>]*>客厅缺 4 瓶<\/button>/);
+  assert.match(html, /<span[^>]*>卧室缺 1 瓶<\/span>/);
+});
+
+test("transfers start from another location that has stock", () => {
+  const item = { id: "tea", name: "乌龙茶", locationId: "living" } as never;
+  const stock = [
+    { itemId: "tea", locationId: "living", quantity: 0 },
+    { itemId: "tea", locationId: "fridge", quantity: 4 },
+  ] as never;
+  assert.equal(transferSourceFor(tea, [item], stock)?.locationId, "fridge");
+  assert.equal(transferSourceFor(tea, [item], [] as never), null);
+});
+
+test("English item settings use translated labels", async () => {
   await i18n.changeLanguage("en-US");
   try {
-    const form = renderToStaticMarkup(createElement(LocationMinimums, {
-      homeId: "home", items: [], locations: [], stock: [], onTransfer: () => {},
+    const form = renderToStaticMarkup(createElement(ItemLocationMinimums, {
+      homeId: "home", item: { id: "tea", baseUnit: "瓶" }, locations: [], rows: [tea], onSaved: () => {}, onTransfer: () => {},
     }));
-    assert.match(form, /Location transfer reminders/);
+    assert.match(form, /Stock by location/);
     assert.match(form, /Choose…/);
     assert.match(form, />Save<\/button>/);
-    assert.match(form, /Loading…/);
-    assert.match(render([tea]), />Remove<\/button>/);
+    assert.match(form, />Remove<\/button>/);
   } finally {
     await i18n.changeLanguage("zh-CN");
   }
