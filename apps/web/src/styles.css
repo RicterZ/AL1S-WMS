@@ -737,3 +737,8 @@ input,select,textarea{outline:none!important;box-shadow:none!important}
 .item-replenishment-toggle:hover:not(:disabled){border-color:var(--aris-blue);background:#e6f3fc}
 .item-replenishment-toggle:focus-visible{outline:2px solid var(--aris-blue);outline-offset:2px}
 .item-replenishment-toggle:disabled{opacity:.5;cursor:not-allowed}
+
+.dashboard-opened-row{display:flex;align-items:center;gap:8px;border-bottom:1px solid #e3edf4}
+.dashboard-opened-row:last-child,.dashboard-opened-row .dashboard-list-row{border-bottom:0}
+.dashboard-opened-row .dashboard-list-row{flex:1;min-width:0}
+.dashboard-opened-row>.text-button{flex:none;white-space:nowrap}

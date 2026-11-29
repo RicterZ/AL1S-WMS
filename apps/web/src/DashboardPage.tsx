@@ -35,6 +35,9 @@ type DashboardPageProps = {
   transactionPageCount: number;
   shoppingItems: ShoppingItem[];
   openedConsumables: OpenedConsumable[];
+  exhaustOpened: (opened: OpenedConsumable) => void;
+  moveOpened: (opened: OpenedConsumable) => void;
+  busy: boolean;
   categorySummary: (Category & { count: number; depth: number })[];
   locationSummary: (Location & { count: number; depth: number })[];
 };
@@ -53,6 +56,9 @@ export function DashboardPage({
   transactionPageCount,
   shoppingItems,
   openedConsumables,
+  exhaustOpened,
+  moveOpened,
+  busy,
   categorySummary,
   locationSummary,
 }: DashboardPageProps) {
@@ -214,23 +220,24 @@ export function DashboardPage({
                 openedConsumables.slice(0, 4).map((opened) => {
                   const expiry = openedExpiryForDisplay(opened);
                   return (
-                    <button
-                      type="button"
-                      className="dashboard-list-row"
-                      key={opened.id}
-                      onClick={() => openItemDetail(opened.itemId)}
-                    >
-                      <span>
-                        <strong>{opened.itemName}</strong>
-                        <small>
-                          {opened.locationName || t("未指定")}
-                          {expiry ? ` · ${t("开封后到期")} ${expiry}` : ""}
-                        </small>
-                      </span>
-                      <b>
-                        {opened.quantity} {displayUnit(opened.baseUnit)}
-                      </b>
-                    </button>
+                    <div className="dashboard-opened-row" key={opened.id}>
+                      <button
+                        type="button"
+                        className="dashboard-list-row"
+                        onClick={() => openItemDetail(opened.itemId)}
+                      >
+                        <span>
+                          <strong>{opened.itemName}</strong>
+                          <small>
+                            {opened.locationName || t("未指定")}
+                            {expiry ? ` · ${t("开封后到期")} ${expiry}` : ""}
+                          </small>
+                        </span>
+                        <b>{opened.quantity} {displayUnit(opened.baseUnit)}</b>
+                      </button>
+                      <button type="button" className="text-button" disabled={busy} onClick={() => moveOpened(opened)}>{t("移动")}</button>
+                      <button type="button" className="text-button" disabled={busy} onClick={() => exhaustOpened(opened)}>{t("用尽")}</button>
+                    </div>
                   );
                 })
               )}

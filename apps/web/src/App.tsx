@@ -111,6 +111,7 @@ export function App() {
   const [stocktakeScope,setStocktakeScope]=useState<{kind:"location";node:Location}|{kind:"category";node:Category}|null>(null);
   const [stocktakeHashVersion,setStocktakeHashVersion]=useState(0);
   const [workflowItem,setWorkflowItem]=useState<Item|null>(null);
+  const [openedTransfer,setOpenedTransfer]=useState<OpenedConsumable|null>(null);
   const [showHomeIssuePicker,setShowHomeIssuePicker]=useState(false);
   const [homeIssueQuery,setHomeIssueQuery]=useState("");
   const [page, setPage] = useState(1);
@@ -235,6 +236,7 @@ export function App() {
     setStockAction(null);
     setWorkflowDialog(null);
     setWorkflowItem(null);
+    setOpenedTransfer(null);
     setStocktakeScope(null);
     setExhaustTarget(null);
     setDetailItem(null);
@@ -696,6 +698,11 @@ export function App() {
       setStockAction(null);
       load();
     } else setNotice(t("操作失败，可能是库存不足"));
+  }
+
+  function moveOpened(opened:OpenedConsumable) {
+    setOpenedTransfer(opened);
+    setWorkflowDialog("transfer");
   }
 
   async function exhaustOpened(opened:OpenedConsumable,quantity:number) {
@@ -1622,10 +1629,10 @@ export function App() {
           </section>
         )}
         {activePage === "home" && !logView && (
-          <DashboardPage navigate={navigate} dashboardItems={dashboardItems} displayStatusFor={displayStatusFor} openItemDetail={openItemDetail} balanceFor={balanceFor} pagedTransactions={pagedTransactions} transactionTotal={transactionTotal} transactionPageSize={transactionPageSize} setTransactionPageSize={setTransactionPageSize} setTransactionPage={setTransactionPage} transactionPage={transactionPage} transactionPageCount={transactionPageCount} shoppingItems={shoppingItems} openedConsumables={openedConsumables} categorySummary={categorySummary} locationSummary={locationSummary} />
+          <DashboardPage navigate={navigate} dashboardItems={dashboardItems} displayStatusFor={displayStatusFor} openItemDetail={openItemDetail} balanceFor={balanceFor} pagedTransactions={pagedTransactions} transactionTotal={transactionTotal} transactionPageSize={transactionPageSize} setTransactionPageSize={setTransactionPageSize} setTransactionPage={setTransactionPage} transactionPage={transactionPage} transactionPageCount={transactionPageCount} shoppingItems={shoppingItems} openedConsumables={openedConsumables} exhaustOpened={setExhaustTarget} moveOpened={moveOpened} busy={busy} categorySummary={categorySummary} locationSummary={locationSummary} />
         )}
         {!countView && !logView && activePage === "count" && (
-          <InventoryPage locations={locations} stock={stock} toggleReplenishment={toggleReplenishment} openTransfer={item=>{setWorkflowItem(item);setWorkflowDialog("transfer");}} stockStatusFilter={stockStatusFilter} expiryFilter={expiryFilter} setStockStatusFilter={setStockStatusFilter} setExpiryFilter={setExpiryFilter} items={items} belowStockCount={belowStockCount} criticalStockCount={criticalStockCount} emptyStockCount={emptyStockCount} expiringItems={expiringItems} openedConsumables={openedConsumables} openItemDetail={openItemDetail} busy={busy} setExhaustTarget={setExhaustTarget} inventorySort={inventorySort} filtered={filtered} query={query} setQuery={setQuery} categoryFilter={categoryFilter} setCategoryFilter={setCategoryFilter} categoryOptions={categoryOptions} locationFilter={locationFilter} setLocationFilter={setLocationFilter} locationOptions={locationOptions} setInventorySort={setInventorySort} pagedItems={pagedItems} displayStatusFor={displayStatusFor} replenishmentFor={replenishmentFor} balanceFor={balanceFor} financialSummary={financialSummary} openStockAction={openStockAction} setBatchItem={setBatchItem} setDetailItem={setDetailItem} confirmDelete={confirmDelete} setMobileAction={setMobileAction} pageSize={pageSize} setPageSize={setPageSize} setPage={setPage} pageStart={pageStart} pageEnd={pageEnd} page={page} pageCount={pageCount} />
+          <InventoryPage locations={locations} stock={stock} toggleReplenishment={toggleReplenishment} openTransfer={item=>{setOpenedTransfer(null);setWorkflowItem(item);setWorkflowDialog("transfer");}} stockStatusFilter={stockStatusFilter} expiryFilter={expiryFilter} setStockStatusFilter={setStockStatusFilter} setExpiryFilter={setExpiryFilter} items={items} belowStockCount={belowStockCount} criticalStockCount={criticalStockCount} emptyStockCount={emptyStockCount} expiringItems={expiringItems} openedConsumables={openedConsumables} openItemDetail={openItemDetail} busy={busy} setExhaustTarget={setExhaustTarget} moveOpened={moveOpened} inventorySort={inventorySort} filtered={filtered} query={query} setQuery={setQuery} categoryFilter={categoryFilter} setCategoryFilter={setCategoryFilter} categoryOptions={categoryOptions} locationFilter={locationFilter} setLocationFilter={setLocationFilter} locationOptions={locationOptions} setInventorySort={setInventorySort} pagedItems={pagedItems} displayStatusFor={displayStatusFor} replenishmentFor={replenishmentFor} balanceFor={balanceFor} financialSummary={financialSummary} openStockAction={openStockAction} setBatchItem={setBatchItem} setDetailItem={setDetailItem} confirmDelete={confirmDelete} setMobileAction={setMobileAction} pageSize={pageSize} setPageSize={setPageSize} setPage={setPage} pageStart={pageStart} pageEnd={pageEnd} page={page} pageCount={pageCount} />
         )}
         {activePage === "count" && !logView && (
           <section className="panel recent-log">
@@ -1945,7 +1952,7 @@ export function App() {
       )}
       {exhaustTarget&&<div className="modal-backdrop" onMouseDown={event=>event.target===event.currentTarget&&setExhaustTarget(null)}><form className="modal" onSubmit={submitExhaust}><div className="modal-head"><div><h2>{t("用尽已开封物品")}</h2><p className="muted">{exhaustTarget.itemName}</p></div><button type="button" className="close" onClick={()=>setExhaustTarget(null)} aria-label={t("关闭")}><X size={18} strokeWidth={1.8}/></button></div><label>{t("用尽数量")}<input name="quantity" type="number" min="0" max={exhaustTarget.quantity} step="any" defaultValue={exhaustTarget.quantity>=1?1:exhaustTarget.quantity} autoFocus required/><small className="form-hint">{t("当前已开封 {{quantity}} {{unit}}",{quantity:exhaustTarget.quantity,unit:displayUnit(exhaustTarget.baseUnit)})}</small></label><button className="primary full" disabled={busy}>{busy?t("处理中…"):t("确认用尽")}</button></form></div>}
       {showHomeIssuePicker&&<div className="modal-backdrop" onMouseDown={event=>event.target===event.currentTarget&&(setShowHomeIssuePicker(false),setHomeIssueQuery(""))}><section className="modal home-issue-picker" role="dialog" aria-modal="true" aria-labelledby="home-issue-title"><div className="modal-head"><div><h2 id="home-issue-title">{t("领用物资")}</h2><p className="muted">{t("选择要领用的物资")}</p></div><button type="button" className="close" onClick={()=>{setShowHomeIssuePicker(false);setHomeIssueQuery("");}} aria-label={t("关闭")}><X size={18} strokeWidth={1.8}/></button></div><label className="home-issue-search"><Search size={16}/><input value={homeIssueQuery} autoFocus placeholder={t("搜索名称、分类或 SKU")} onChange={event=>setHomeIssueQuery(event.target.value)}/></label><div className="home-issue-results">{items.filter(item=>matchesSearch(`${item.name} ${item.category} ${item.sku}`, homeIssueQuery)).map(item=><button type="button" key={item.id} onClick={()=>chooseHomeIssueItem(item)}><span className="item-icon"><MaterialIcon value={itemIconFor(item)}/></span><span><strong>{item.name}</strong><small>{item.category?categoryLabel(item.category):t("未分类")} · {balanceFor(item.id)} {displayUnit(item.baseUnit)}</small></span><ChevronRight size={16}/></button>)}{items.filter(item=>matchesSearch(`${item.name} ${item.category} ${item.sku}`, homeIssueQuery)).length===0&&<p className="empty compact">{t("没有匹配物资")}</p>}</div></section></div>}
-      {workflowDialog === "transfer" && workflowItem && <TransferDialog item={workflowItem} locations={locations} onClose={()=>{setWorkflowDialog(null);setWorkflowItem(null);}} onSaved={()=>{setWorkflowDialog(null);setWorkflowItem(null);void load();}}/>}
+      {workflowDialog === "transfer" && (openedTransfer || workflowItem) && <TransferDialog item={openedTransfer ? {id:openedTransfer.itemId,name:openedTransfer.itemName,baseUnit:openedTransfer.baseUnit,locationId:openedTransfer.locationId,consumptionType:"long_term_consumable"} : workflowItem!} initialOpened={openedTransfer ?? undefined} locations={locations} onClose={()=>{setWorkflowDialog(null);setWorkflowItem(null);setOpenedTransfer(null);}} onSaved={()=>{setWorkflowDialog(null);setWorkflowItem(null);setOpenedTransfer(null);void load();}}/>}
       {stocktakeScope && <LocationStocktake key={`${stocktakeScope.kind}:${stocktakeScope.node.id}`} scope={stocktakeScope} onClose={()=>{window.history.replaceState(null,"",pagePaths[activePage]);setStocktakeScope(null);}} onSaved={()=>{window.history.replaceState(null,"",pagePaths[activePage]);setStocktakeScope(null);void load();}}/>}
       {workflowDialog === "history" && <OperationHistoryDialog onClose={()=>setWorkflowDialog(null)} onSaved={()=>void load()}/>}
       {stockAction && (
