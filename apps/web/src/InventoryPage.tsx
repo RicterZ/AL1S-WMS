@@ -556,15 +556,17 @@ export function InventoryPage({
                     <td>{formatDateTime(opened.openedAt)}</td>
                     <td>{openedExpiryForDisplay(opened) || "--"}</td>
                     <td>
-                      <button type="button" className="text-button" disabled={busy} onClick={() => moveOpened(opened)}>{t("移动")}</button>
-                      <button
-                        type="button"
-                        className="text-button"
-                        disabled={busy}
-                        onClick={() => setExhaustTarget(opened)}
-                      >
-                        {t("用尽")}
-                      </button>
+                      <div className="row-actions">
+                        <button type="button" className="text-button" disabled={busy} onClick={() => moveOpened(opened)}>{t("移动")}</button>
+                        <button
+                          type="button"
+                          className="text-button"
+                          disabled={busy}
+                          onClick={() => setExhaustTarget(opened)}
+                        >
+                          {t("用尽")}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

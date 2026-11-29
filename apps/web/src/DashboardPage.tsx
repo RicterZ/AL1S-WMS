@@ -235,8 +235,10 @@ export function DashboardPage({
                         </span>
                         <b>{opened.quantity} {displayUnit(opened.baseUnit)}</b>
                       </button>
-                      <button type="button" className="text-button" disabled={busy} onClick={() => moveOpened(opened)}>{t("移动")}</button>
-                      <button type="button" className="text-button" disabled={busy} onClick={() => exhaustOpened(opened)}>{t("用尽")}</button>
+                      <div className="row-actions">
+                        <button type="button" className="text-button" disabled={busy} onClick={() => moveOpened(opened)}>{t("移动")}</button>
+                        <button type="button" className="text-button" disabled={busy} onClick={() => exhaustOpened(opened)}>{t("用尽")}</button>
+                      </div>
                     </div>
                   );
                 })
