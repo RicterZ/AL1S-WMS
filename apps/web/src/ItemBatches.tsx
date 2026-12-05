@@ -72,11 +72,8 @@ export function ItemBatchList({ batches, unit, currency, busy = false, onEdit, o
           ].filter(Boolean);
           return <tr key={batch.batchId} className={batch.quantity === 0 ? "is-empty" : undefined}>
             <td className="item-batch-cell-name">
-              <strong>{batchName(batch)}</strong>
-              <span className="item-batch-id-row">
-                <code>{batchCode(batch.batchId)}</code>
-                {batch.legacy ? <small>{t("历史库存")}</small> : null}
-              </span>
+              <strong title={batchCode(batch.batchId)}>{batchName(batch)}</strong>
+              {batch.legacy ? <span className="item-batch-id-row"><small>{t("历史库存")}</small></span> : null}
             </td>
             <td className="item-batch-cell-expiry">
               <span className={`item-batch-expiry ${expiry.tone}`}>{expiry.text}</span>

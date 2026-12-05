@@ -5,7 +5,7 @@ import { BatchPhotoPanel } from "./InventoryPhotos.js";
 import "./BatchDialog.css";
 import { apiFetch,apiJson } from "./i18n/apiFetch.js";
 import i18n,{ displayUnit,localeForDates } from "./i18n/index.js";
-import { batchCode, batchName, ItemBatchList, type BatchLocation, type ItemBatch } from "./ItemBatches.js";
+import { batchName, ItemBatchList, type BatchLocation, type ItemBatch } from "./ItemBatches.js";
 import { channelLabel } from "./systemLabels.js";
 const t = i18n.t.bind(i18n);
 
@@ -123,7 +123,6 @@ export function Batches({
               <button type="button" className="batch-return" disabled={busy} onClick={() => setEditId(null)}><ArrowLeft size={14}/>{t("返回批次")}</button>
               <span className="batch-context-divider"/>
               <span className="batch-context-label">{batchName(edit)}</span>
-              <code>{batchCode(edit.batchId)}</code>
             </div>
             <div className="batch-detail-columns">
               <div className="batch-details-main">
