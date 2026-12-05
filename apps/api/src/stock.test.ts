@@ -3,9 +3,9 @@ import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import { openDatabase, seedShoppingChannels } from "@al1s-wms/db";
 import { buildApp } from "./app.js";
-import { getHomeOverview, listBatches, listItems, listTransactions } from "./queries.js";
+import { getHomeOverview, listBatches, listItemBatches, listItems, listTransactions } from "./queries.js";
 import { receiveShopping, saveShopping } from "./shopping.js";
-import { cancelOpenedConsumable, exhaustOpenedConsumable, InventoryError, listOpenedConsumables, reconcileStock, recordStock, stockAt } from "./stock.js";
+import { cancelOpenedConsumable, exhaustOpenedConsumable, transferStock, InventoryError, listOpenedConsumables, reconcileStock, recordStock, stockAt } from "./stock.js";
 
 function fixture() {
   const db = openDatabase(":memory:");
@@ -155,6 +155,25 @@ test("cancelling an opening restores unopened stock without changing balance", (
   assert.equal(stockAt(db,homeId,itemId,locationId),1);
   assert.equal(recordStock(db,homeId,"issue",{itemId,locationId,quantity:1,idempotencyKey:"cancel-reopen"}).action,"opened");
   assert.throws(()=>cancelOpenedConsumable(db,homeId,{id:record.id,idempotencyKey:"cancel-missing"}),error=>error instanceof InventoryError&&error.code==="OPENED_CONSUMABLE_NOT_FOUND");
+  db.close();
+});
+
+test("item batches group location distribution under each batch", () => {
+  const {db,homeId,itemId,locationId}=fixture();
+  const otherId=randomUUID();
+  db.prepare("INSERT INTO locations(id,home_id,name) VALUES (?,?,?)").run(otherId,homeId,"洗衣区");
+  db.prepare("UPDATE items SET consumption_type='long_term_consumable' WHERE id=?").run(itemId);
+  recordStock(db,homeId,"receipt",{itemId,locationId,quantity:3,totalPrice:9,expiryDate:"2099-01-01",idempotencyKey:"group-a"});
+  recordStock(db,homeId,"receipt",{itemId,locationId,quantity:1,idempotencyKey:"group-b"});
+  const first=listItemBatches(db,homeId,itemId,{}).items[0]!;
+  transferStock(db,homeId,{itemId,sourceLocationId:locationId,targetLocationId:otherId,quantity:3,batchId:first.batchId,idempotencyKey:"group-move"});
+  recordStock(db,homeId,"issue",{itemId,locationId:otherId,quantity:1,batchId:first.batchId,idempotencyKey:"group-open"});
+  const batches=listItemBatches(db,homeId,itemId,{}).items;
+  assert.equal(batches.length,2);
+  assert.deepEqual(batches[0]!.locations.map(row=>[row.locationName,row.quantity,row.openedQuantity]),[["洗衣区",3,1]]);
+  assert.equal(batches[0]!.unitPrice,3);
+  assert.equal(batches[0]!.openedQuantity,1);
+  assert.deepEqual(batches[1]!.locations.map(row=>row.locationName),["储物柜"]);
   db.close();
 });
 

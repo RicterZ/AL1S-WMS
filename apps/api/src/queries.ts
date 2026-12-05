@@ -71,6 +71,32 @@ export function listBatches(db:DatabaseSync,homeId:string,raw:unknown) {
   }))};
 }
 
+const itemBatchFilters=z.object({includeEmpty:bool.default("false")}).strict();
+export function listItemBatches(db:DatabaseSync,homeId:string,itemId:string,raw:unknown) {
+  const filters=itemBatchFilters.parse(raw);
+  z.string().uuid().parse(itemId);
+  if(!db.prepare("SELECT 1 FROM items WHERE id=? AND home_id=? AND active=1").get(itemId,homeId))throw new InventoryError(404,"ITEM_NOT_FOUND","error.itemNotFoundOrDeleted");
+  const rows=db.prepare(`SELECT q.* FROM (${batchBalanceQuery}) q JOIN stock_batches sb ON sb.id=q.batchId WHERE q.homeId=? AND q.itemId=? AND sb.voided=0 ORDER BY q.expiryDate IS NULL,q.expiryDate,q.receivedAt,q.batchId,q.locationName`).all(homeId,itemId) as Record<string,unknown>[];
+  const opened=new Map((db.prepare("SELECT batch_id||':'||location_id AS key,ROUND(SUM(quantity),2) AS quantity FROM opened_consumables WHERE home_id=? AND item_id=? GROUP BY batch_id,location_id").all(homeId,itemId) as {key:string;quantity:number}[]).map(row=>[row.key,row.quantity]));
+  const batches=new Map<string,{batchId:string;label:string|null;manufacturedDate:string|null;expiryDate:string|null;receivedAt:string;legacy:number;initialQuantity:number;quantity:number;openedQuantity:number;totalPrice:number|null;unitPrice:number|null;purchaseCurrency:string|null;purchasedDate:string|null;channelId:string|null;channelName:string|null;locations:{locationId:string;locationName:string|null;quantity:number;openedQuantity:number}[]}>();
+  for(const row of rows){
+    const batchId=String(row.batchId);
+    let batch=batches.get(batchId);
+    if(!batch){
+      const total=row.purchaseTotalMinor==null?null:Number(row.purchaseTotalMinor);
+      batch={batchId,label:row.label as string|null,manufacturedDate:row.manufacturedDate as string|null,expiryDate:row.expiryDate as string|null,receivedAt:String(row.receivedAt),legacy:Number(row.legacy??0),initialQuantity:roundQuantity(Number(row.initialQuantity)),quantity:0,openedQuantity:0,
+        totalPrice:total===null?null:total/100,unitPrice:total===null||!Number(row.initialQuantity)?null:Math.round(total/Number(row.initialQuantity))/100,purchaseCurrency:row.purchaseCurrency as string|null,purchasedDate:row.purchasedDate as string|null,channelId:row.channelId as string|null,channelName:row.channelName as string|null,locations:[]};
+      batches.set(batchId,batch);
+    }
+    const quantity=roundQuantity(Number(row.quantity));
+    if(!row.locationId||quantity<=0)continue;
+    const openedQuantity=opened.get(`${batchId}:${row.locationId}`)??0;
+    batch.locations.push({locationId:String(row.locationId),locationName:row.locationName as string|null,quantity,openedQuantity});
+    batch.quantity=roundQuantity(batch.quantity+quantity);
+    batch.openedQuantity=roundQuantity(batch.openedQuantity+openedQuantity);
+  }
+  return {items:[...batches.values()].filter(batch=>filters.includeEmpty||batch.quantity>0)};
+}
 export function getHomeOverview(db:DatabaseSync,homeId:string,raw:unknown,locale:Locale="zh-CN") {
   const filters=overviewFilters.parse(raw);
   const home=db.prepare("SELECT id,name,icon,timezone FROM homes WHERE id=? AND active=1").get(homeId) as {id:string;name:string;icon:string;timezone:string}|undefined;

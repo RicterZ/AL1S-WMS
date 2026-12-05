@@ -7,7 +7,7 @@ import { nonnegativeQuantity, roundQuantity } from "./quantity.js";
 import {createAuth} from "./auth.js";
 import Fastify from "fastify";
 import { z } from "zod";
-import { listItems, listTransactions, listBatches, getHomeOverview } from "./queries.js";
+import { listItems, listTransactions, listBatches, listItemBatches, getHomeOverview } from "./queries.js";
 import { atomic, batchDates, cancelOpenedConsumable, batchBalanceQuery, exhaustOpenedConsumable, InventoryError, listOpenedConsumables, moneySchema, reconcileStock, recordItemEvent, recordStock, refreshItemDates, requireStockTarget, transferStock, validateDates } from "./stock.js";
 import { saveShopping, receiveShopping, estimateShoppingTotal } from "./shopping.js";
 import { lookupBarcode, normalizeBarcode } from "./barcodes.js";
@@ -666,6 +666,7 @@ app.post<{Params:{homeId:string};Body:unknown}>("/api/v1/homes/:homeId/stocktake
 app.post<{Params:{homeId:string};Body:unknown}>("/api/v1/homes/:homeId/stock/transfers",async request => transferStock(db,request.params.homeId,request.body));
 app.post<{Params:{homeId:string};Body:unknown}>("/api/v1/homes/:homeId/stock/reconcile",async request => reconcileStock(db,request.params.homeId,request.body));
 
+app.get<{Params:{homeId:string;itemId:string}}>("/api/v1/homes/:homeId/items/:itemId/batches",async request => listItemBatches(db,request.params.homeId,request.params.itemId,request.query));
 app.get<{Params:{homeId:string}}>("/api/v1/homes/:homeId/batches",async request => listBatches(db,request.params.homeId,request.query));
 app.patch<{Params:{homeId:string;batchId:string};Body:unknown}>("/api/v1/homes/:homeId/batches/:batchId",async request => {
   const input=z.object({label:z.string().trim().min(1).max(100).nullable().optional(),totalPrice:moneySchema.nullable().optional(),purchaseDate:z.string().date().nullable().optional(),channelId:z.string().uuid().nullable().optional(),...batchDates}).strict().refine(value=>Object.keys(value).length>0).parse(request.body);

@@ -61,6 +61,7 @@ type KeyboardEvent,
 import { useTranslation } from "react-i18next";
 import { BarcodeScanner } from "./BarcodeScanner.js";
 import { Batches } from "./Batches.js";
+import { batchName, type BatchLocation, type ItemBatch } from "./ItemBatches.js";
 import { ItemDetail } from "./ItemDetail.js";
 import { loadLocationMinimums, transferSourceFor, type LocationMinimum } from "./LocationMinimums.js";
 import { budgetAllocations,completeBudgetTree,setBudgetAllocation } from "./budgetTree.js";
@@ -116,6 +117,7 @@ export function App() {
   const [stocktakeHashVersion,setStocktakeHashVersion]=useState(0);
   const [workflowItem,setWorkflowItem]=useState<Item|null>(null);
   const [openedTransfer,setOpenedTransfer]=useState<OpenedConsumable|null>(null);
+  const [batchTransfer,setBatchTransfer]=useState<{batchId:string;locationId:string;quantity:number;label:string}|null>(null);
   const [showHomeIssuePicker,setShowHomeIssuePicker]=useState(false);
   const [homeIssueQuery,setHomeIssueQuery]=useState("");
   const [page, setPage] = useState(1);
@@ -241,6 +243,7 @@ export function App() {
     setWorkflowDialog(null);
     setWorkflowItem(null);
     setOpenedTransfer(null);
+    setBatchTransfer(null);
     setStocktakeScope(null);
     setExhaustTarget(null);
     setDetailItem(null);
@@ -412,7 +415,8 @@ export function App() {
   }, [authenticated]);
   useEffect(()=>{if(!authenticated)return;const controller=new AbortController();loadLocationMinimums(getHomeId(),controller.signal).then(setLocationMinimums).catch(()=>{if(!controller.signal.aborted)setLocationMinimums([]);});return()=>controller.abort();},[authenticated,items,locations,stock,locationMinimumRevision]);
   const locationShortages=locationMinimums.filter(row=>row.shortage>0);
-  const openTransfer=(item:Item)=>{setOpenedTransfer(null);setWorkflowItem(item);setWorkflowDialog("transfer");};
+  const openBatchTransfer=(item:Item,batch:ItemBatch,location:BatchLocation)=>{setOpenedTransfer(null);setBatchTransfer({batchId:batch.batchId,locationId:location.locationId,quantity:Math.max(roundQuantity(location.quantity-location.openedQuantity),0)||location.quantity,label:batchName(batch)});setWorkflowItem(item);setWorkflowDialog("transfer");};
+  const openTransfer=(item:Item)=>{setOpenedTransfer(null);setBatchTransfer(null);setWorkflowItem(item);setWorkflowDialog("transfer");};
   const openLocationTransfer=(row:LocationMinimum)=>{const item=transferSourceFor(row,items,stock);if(item)openTransfer(item);};
   const balanceFor = (itemId: string) =>
     roundQuantity(stock
@@ -709,6 +713,7 @@ export function App() {
   }
 
   function moveOpened(opened:OpenedConsumable) {
+    setBatchTransfer(null);
     setOpenedTransfer(opened);
     setWorkflowDialog("transfer");
   }
@@ -1486,7 +1491,7 @@ export function App() {
         </div>
       </header>
       <main>
-        {itemDetailId&&<ItemDetail homeId={getHomeId()} item={items.find(item=>item.id===itemDetailId)??{id:itemDetailId,name:t("物资"),sku:"",category:t("未分类"),baseUnit:t("个"),reorderPoint:0,reorderQuantity:0}} currency={financialSummary?.currency??"CNY"} onToggleReplenishment={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)void toggleReplenishment(item);}} busy={busy} batchRevision={batchRevision} onExhaustOpened={opened=>{const row=openedConsumables.find(current=>current.id===opened.id);if(row)setExhaustTarget(row);}} onMoveOpened={opened=>{const row=openedConsumables.find(current=>current.id===opened.id);if(row)moveOpened(row);}} onCancelOpened={opened=>{const row=openedConsumables.find(current=>current.id===opened.id);if(row)void cancelOpened(row);}} locations={locations} locationMinimums={locationMinimums.filter(row=>row.itemId===itemDetailId)} onLocationMinimumSaved={()=>setLocationMinimumRevision(value=>value+1)} onLocationTransfer={openLocationTransfer} onBack={closeItemDetail} onEdit={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)setDetailItem(item);}} onIssue={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)openStockAction("issue",item);}} onEditBatch={batchId=>{const item=items.find(current=>current.id===itemDetailId);if(item){setInitialBatchId(batchId);setBatchItem(item);}}}/>}
+        {itemDetailId&&<ItemDetail homeId={getHomeId()} item={items.find(item=>item.id===itemDetailId)??{id:itemDetailId,name:t("物资"),sku:"",category:t("未分类"),baseUnit:t("个"),reorderPoint:0,reorderQuantity:0}} currency={financialSummary?.currency??"CNY"} onToggleReplenishment={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)void toggleReplenishment(item);}} busy={busy} batchRevision={batchRevision} onExhaustOpened={opened=>{const row=openedConsumables.find(current=>current.id===opened.id);if(row)setExhaustTarget(row);}} onMoveOpened={opened=>{const row=openedConsumables.find(current=>current.id===opened.id);if(row)moveOpened(row);}} onCancelOpened={opened=>{const row=openedConsumables.find(current=>current.id===opened.id);if(row)void cancelOpened(row);}} locations={locations} locationMinimums={locationMinimums.filter(row=>row.itemId===itemDetailId)} onLocationMinimumSaved={()=>setLocationMinimumRevision(value=>value+1)} onLocationTransfer={openLocationTransfer} onBack={closeItemDetail} onEdit={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)setDetailItem(item);}} onIssue={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)openStockAction("issue",item);}} onEditBatch={batchId=>{const item=items.find(current=>current.id===itemDetailId);if(item){setInitialBatchId(batchId);setBatchItem(item);}}} onMove={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)openTransfer(item);}} onManageBatches={()=>{const item=items.find(current=>current.id===itemDetailId);if(item){setInitialBatchId(null);setBatchItem(item);}}} onMoveBatch={(batch,location)=>{const item=items.find(current=>current.id===itemDetailId);if(item)openBatchTransfer(item,batch,location);}}/>}
         <div className="page-content" hidden={Boolean(itemDetailId)}>
         <section className="welcome">
           <div>
@@ -1950,11 +1955,12 @@ export function App() {
           initialBatchId={initialBatchId}
           onClose={() => { setBatchItem(null); setInitialBatchId(null); }}
           onChange={() => { setBatchRevision(value => value + 1); void load(); }}
+          onMove={(batch,location) => { const item=batchItem; setBatchItem(null); setInitialBatchId(null); openBatchTransfer(item,batch,location); }}
         />
       )}
       {exhaustTarget&&<div className="modal-backdrop" onMouseDown={event=>event.target===event.currentTarget&&setExhaustTarget(null)}><form className="modal" onSubmit={submitExhaust}><div className="modal-head"><div><h2>{t("用尽已开封物品")}</h2><p className="muted">{exhaustTarget.itemName}</p></div><button type="button" className="close" onClick={()=>setExhaustTarget(null)} aria-label={t("关闭")}><X size={18} strokeWidth={1.8}/></button></div><label>{t("用尽数量")}<input name="quantity" type="number" min="0" max={exhaustTarget.quantity} step="any" defaultValue={exhaustTarget.quantity>=1?1:exhaustTarget.quantity} autoFocus required/><small className="form-hint">{t("当前已开封 {{quantity}} {{unit}}",{quantity:exhaustTarget.quantity,unit:displayUnit(exhaustTarget.baseUnit)})}</small></label><button className="primary full" disabled={busy}>{busy?t("处理中…"):t("确认用尽")}</button></form></div>}
       {showHomeIssuePicker&&<div className="modal-backdrop" onMouseDown={event=>event.target===event.currentTarget&&(setShowHomeIssuePicker(false),setHomeIssueQuery(""))}><section className="modal home-issue-picker" role="dialog" aria-modal="true" aria-labelledby="home-issue-title"><div className="modal-head"><div><h2 id="home-issue-title">{t("领用物资")}</h2><p className="muted">{t("选择要领用的物资")}</p></div><button type="button" className="close" onClick={()=>{setShowHomeIssuePicker(false);setHomeIssueQuery("");}} aria-label={t("关闭")}><X size={18} strokeWidth={1.8}/></button></div><label className="home-issue-search"><Search size={16}/><input value={homeIssueQuery} autoFocus placeholder={t("搜索名称、分类或 SKU")} onChange={event=>setHomeIssueQuery(event.target.value)}/></label><div className="home-issue-results">{items.filter(item=>matchesSearch(`${item.name} ${item.category} ${item.sku}`, homeIssueQuery)).map(item=><button type="button" key={item.id} onClick={()=>chooseHomeIssueItem(item)}><span className="item-icon"><MaterialIcon value={itemIconFor(item)}/></span><span><strong>{item.name}</strong><small>{item.category?categoryLabel(item.category):t("未分类")} · {balanceFor(item.id)} {displayUnit(item.baseUnit)}</small></span><ChevronRight size={16}/></button>)}{items.filter(item=>matchesSearch(`${item.name} ${item.category} ${item.sku}`, homeIssueQuery)).length===0&&<p className="empty compact">{t("没有匹配物资")}</p>}</div></section></div>}
-      {workflowDialog === "transfer" && (openedTransfer || workflowItem) && <TransferDialog item={openedTransfer ? {id:openedTransfer.itemId,name:openedTransfer.itemName,baseUnit:openedTransfer.baseUnit,locationId:openedTransfer.locationId,consumptionType:"long_term_consumable"} : workflowItem!} initialOpened={openedTransfer ?? undefined} locations={locations} onClose={()=>{setWorkflowDialog(null);setWorkflowItem(null);setOpenedTransfer(null);}} onSaved={()=>{setWorkflowDialog(null);setWorkflowItem(null);setOpenedTransfer(null);setBatchRevision(value=>value+1);void load();}}/>}
+      {workflowDialog === "transfer" && (openedTransfer || workflowItem) && <TransferDialog item={openedTransfer ? {id:openedTransfer.itemId,name:openedTransfer.itemName,baseUnit:openedTransfer.baseUnit,locationId:openedTransfer.locationId,consumptionType:"long_term_consumable"} : workflowItem!} initialOpened={openedTransfer ?? undefined} initialBatch={batchTransfer ?? undefined} locations={locations} onClose={()=>{setWorkflowDialog(null);setWorkflowItem(null);setOpenedTransfer(null);setBatchTransfer(null);}} onSaved={()=>{setWorkflowDialog(null);setWorkflowItem(null);setOpenedTransfer(null);setBatchTransfer(null);setBatchRevision(value=>value+1);void load();}}/>}
       {stocktakeScope && <LocationStocktake key={`${stocktakeScope.kind}:${stocktakeScope.node.id}`} scope={stocktakeScope} onClose={()=>{window.history.replaceState(null,"",pagePaths[activePage]);setStocktakeScope(null);}} onSaved={()=>{window.history.replaceState(null,"",pagePaths[activePage]);setStocktakeScope(null);void load();}}/>}
       {workflowDialog === "history" && <OperationHistoryDialog onClose={()=>setWorkflowDialog(null)} onSaved={()=>void load()}/>}
       {stockAction && (

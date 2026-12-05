@@ -18,10 +18,10 @@ function WorkflowDialog({title,onClose,busy=false,children}:{title:string;onClos
 async function bodyOrError(response:Response){const body=await response.json();if(!response.ok)throw new Error(body.message||String(response.status));return body;}
 
 type Common={onClose:()=>void;onSaved:()=>void;locations:Location[]};
-export function TransferDialog({item,initialOpened,locations,onClose,onSaved}:{item:Pick<Item,"id"|"name"|"baseUnit"|"locationId"|"consumptionType">;initialOpened?:OpenedConsumable}&Common){
+export function TransferDialog({item,initialOpened,initialBatch,locations,onClose,onSaved}:{item:Pick<Item,"id"|"name"|"baseUnit"|"locationId"|"consumptionType">;initialOpened?:OpenedConsumable;initialBatch?:{batchId:string;locationId:string;quantity:number;label:string}}&Common){
  const {t}=useTranslation();
- const [source,setSource]=useState(initialOpened?.locationId||item.locationId||locations[0]?.id||""),[target,setTarget]=useState("");
- const [quantity,setQuantity]=useState(String(initialOpened?.quantity??1)),[openedId,setOpenedId]=useState(initialOpened?.id??"");
+ const [source,setSource]=useState(initialOpened?.locationId||initialBatch?.locationId||item.locationId||locations[0]?.id||""),[target,setTarget]=useState("");
+ const [quantity,setQuantity]=useState(String(initialOpened?.quantity??initialBatch?.quantity??1)),[openedId,setOpenedId]=useState(initialOpened?.id??"");
  const [opened,setOpened]=useState<OpenedConsumable[]>([]),[error,setError]=useState(""),[busy,setBusy]=useState(false),[loading,setLoading]=useState(!initialOpened);
  const key=useRef(crypto.randomUUID()),saving=useRef(false);
  useEffect(()=>{if(initialOpened)return;const c=new AbortController();apiFetch(`/api/v1/homes/${getHomeId()}/opened-consumables`,{signal:c.signal}).then(bodyOrError).then(rows=>{if(!c.signal.aborted){setOpened(rows);setLoading(false);}}).catch(e=>{if(!c.signal.aborted){setError(e.message);setLoading(false);}});return()=>c.abort();},[initialOpened]);
@@ -31,9 +31,9 @@ export function TransferDialog({item,initialOpened,locations,onClose,onSaved}:{i
   catch(e){setError(e instanceof Error?e.message:String(e));}finally{saving.current=false;setBusy(false);}
  }
  const locationOptions = flattenHierarchy(locations);
- return <WorkflowDialog title={t("移动库存")} onClose={onClose} busy={busy}><p>{item.name} · {displayUnit(item.baseUnit)}</p><form onSubmit={save} onChange={()=>{key.current=crypto.randomUUID();}}><fieldset disabled={busy||loading} className="workflow-fields"><div className="form-row"><label>{t("来源地点")}<select value={source} disabled={!!initialOpened} onChange={e=>{setSource(e.target.value);setOpenedId("");}} required>{hierarchyOptions(locationOptions)}</select></label><label>{t("目标地点")}<select value={target} onChange={e=>setTarget(e.target.value)} required><option value="">{t("请选择")}</option>{hierarchyOptions(locationOptions.filter(row => row.id !== source))}</select></label></div>
+ return <WorkflowDialog title={t("移动库存")} onClose={onClose} busy={busy}><p>{item.name} · {displayUnit(item.baseUnit)}{initialBatch?` · ${initialBatch.label}`:""}</p><form onSubmit={save} onChange={()=>{key.current=crypto.randomUUID();}}><fieldset disabled={busy||loading} className="workflow-fields"><div className="form-row"><label>{t("来源地点")}<select value={source} disabled={!!initialOpened} onChange={e=>{setSource(e.target.value);setOpenedId("");}} required>{hierarchyOptions(locationOptions)}</select></label><label>{t("目标地点")}<select value={target} onChange={e=>setTarget(e.target.value)} required><option value="">{t("请选择")}</option>{hierarchyOptions(locationOptions.filter(row => row.id !== source))}</select></label></div>
  {!initialOpened&&item.consumptionType==="long_term_consumable"&&<label>{t("移动对象")}<select value={openedId} onChange={e=>setOpenedId(e.target.value)}><option value="">{t("未开封库存")}</option>{availableOpened.map(row=><option key={row.id} value={row.id}>{t("已开封")} · {row.openedAt.slice(0,10)} · {row.quantity} {displayUnit(item.baseUnit)}</option>)}</select></label>}
- {!openedId&&<BatchSelect key={source} homeId={getHomeId()} itemId={item.id} locationId={source}/>}
+ {!openedId&&<BatchSelect key={source} homeId={getHomeId()} itemId={item.id} locationId={source} defaultBatchId={source===initialBatch?.locationId?initialBatch.batchId:undefined}/>}
  <label>{t("移动数量")}<input type="number" min="0.01" max={initialOpened?.quantity} step="0.01" required value={quantity} onChange={e=>setQuantity(e.target.value)}/></label><p className="muted">{t("保留原批次、成本和开封日期，不计入采购或消耗。")}</p></fieldset>{error&&<p className="setup-error" role="alert">{error}</p>}<button className="primary full" disabled={busy||loading||!target||target===source}>{busy?t("处理中…"):t("确认移动")}</button></form></WorkflowDialog>;
 }
 
