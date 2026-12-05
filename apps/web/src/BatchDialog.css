@@ -56,4 +56,9 @@
 .batch-stock-distribution li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding-top: 6px; border-top: 1px dashed #dce8fa; font-size: 12px; color: #557194; }
 .batch-stock-distribution li span { display: flex; gap: 6px; align-items: center; }
 .batch-stock-distribution li b { color: #315f9f; }
-.batch-design-dialog .item-batch-list { padding: 12px 0 0; max-height: 60vh; overflow: auto; }
+.batch-design-dialog > .item-batch-table-wrap { margin: 0 24px 20px; border: 1px solid var(--aris-line, #e8edf5); border-radius: 0 0 8px 8px; overflow: auto; flex: 1; min-height: 0; }
+.batch-design-dialog > .empty { margin: 0 24px 20px; border: 1px solid var(--aris-line, #e8edf5); border-radius: 0 0 8px 8px; }
+@media (max-width: 700px) {
+  .batch-design-dialog > .item-batch-table-wrap,
+  .batch-design-dialog > .empty { margin: 0 16px 16px; }
+}
