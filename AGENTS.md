@@ -86,3 +86,13 @@ pnpm build
 Use temporary/in-memory databases for tests. Explicitly set a temporary `DATABASE_URL` for browser checks so test records do not enter everyday data. Coverage is defined by actual test cases; this map does not imply that every form branch is automated.
 
 Update the corresponding feature row when moving an entry point or changing module ownership. See [README](README.md) and [Chinese README](README.zh-CN.md) for development and deployment instructions.
+
+## Deployment
+
+Production runs on `root@server` (Docker Compose stack `homeapps`, service `al1s-wms`, data bind-mounted from `/root/docker-services/data/al1s-wms`). Push to `origin/main` first; the script pulls `main` with `--ff-only`, builds `al1s-wms:latest`, and recreates only the `al1s-wms` container:
+
+```sh
+ssh root@server bash /root/docker-services/stacks/homeapps/build/AL1S-WMS/deploy.sh
+```
+
+The script is not executable, so invoke it through `bash`. Before schema-affecting releases, copy `/root/docker-services/data/al1s-wms` to `/root/docker-services/backups/`. Afterwards confirm `docker ps` shows the container healthy and `git -C /root/docker-services/build/AL1S-WMS log --oneline -1` matches the pushed commit.
