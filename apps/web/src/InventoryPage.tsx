@@ -39,6 +39,7 @@ type InventoryPageProps = {
   expiringItems: Item[];
   openedConsumables: OpenedConsumable[];
   moveOpened: (opened: OpenedConsumable) => void;
+  cancelOpened?: (opened: OpenedConsumable) => void;
   openItemDetail: (itemId: string) => void;
   busy: boolean;
   setExhaustTarget: React.Dispatch<
@@ -104,6 +105,7 @@ export function InventoryPage({
   expiringItems,
   openedConsumables,
   moveOpened,
+  cancelOpened,
   openItemDetail,
   busy,
   setExhaustTarget,
@@ -560,6 +562,7 @@ export function InventoryPage({
                         >
                           {t("用尽")}
                         </button>
+                        {cancelOpened && <button type="button" className="text-button" disabled={busy} onClick={() => cancelOpened(opened)}>{t("撤销开封")}</button>}
                       </div>
                     </td>
                   </tr>

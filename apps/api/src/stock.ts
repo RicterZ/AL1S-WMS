@@ -99,6 +99,16 @@ export function exhaustOpenedConsumable(db:DatabaseSync,homeId:string,raw:unknow
     return {...result,openedId:opened.id,action:"exhausted"};
   });
 }
+export function cancelOpenedConsumable(db:DatabaseSync,homeId:string,raw:unknown) {
+  const input=z.object({id:z.string().uuid(),idempotencyKey:z.string().trim().min(1).max(200)}).strict().parse(raw);
+  return withStockOperation(db,homeId,input.idempotencyKey,{type:"cancel-opened",...input},()=>{
+    const opened=db.prepare("SELECT * FROM opened_consumables WHERE id=? AND home_id=?").get(input.id,homeId) as {id:string;item_id:string;location_id:string;batch_id:string;quantity:number}|undefined;
+    if(!opened)throw new InventoryError(404,"OPENED_CONSUMABLE_NOT_FOUND","error.openedConsumableNotFound");
+    db.prepare("DELETE FROM opened_consumables WHERE id=?").run(opened.id);
+    recordItemEvent(db,homeId,opened.item_id,"update","reason.cancelOpenLongTermConsumable",opened.location_id,opened.quantity,opened.batch_id);
+    return {openedId:opened.id,itemId:opened.item_id,quantity:opened.quantity,action:"cancelled"};
+  });
+}
 export function withStockOperation<T>(db:DatabaseSync,homeId:string,key:string,payload:unknown,fn:()=>T):T {
   return atomic(db,()=>{
     const serialized=JSON.stringify(payload);

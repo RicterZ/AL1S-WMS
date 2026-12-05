@@ -8,7 +8,7 @@ import {createAuth} from "./auth.js";
 import Fastify from "fastify";
 import { z } from "zod";
 import { listItems, listTransactions, listBatches, getHomeOverview } from "./queries.js";
-import { atomic, batchDates, batchBalanceQuery, exhaustOpenedConsumable, InventoryError, listOpenedConsumables, moneySchema, reconcileStock, recordItemEvent, recordStock, refreshItemDates, requireStockTarget, transferStock, validateDates } from "./stock.js";
+import { atomic, batchDates, cancelOpenedConsumable, batchBalanceQuery, exhaustOpenedConsumable, InventoryError, listOpenedConsumables, moneySchema, reconcileStock, recordItemEvent, recordStock, refreshItemDates, requireStockTarget, transferStock, validateDates } from "./stock.js";
 import { saveShopping, receiveShopping, estimateShoppingTotal } from "./shopping.js";
 import { lookupBarcode, normalizeBarcode } from "./barcodes.js";
 import { financialDashboard, financialSummary, financialTrend, inventoryCostAnalysis, listMissingCosts, listPurchaseRecords, itemPriceHistory, saveFinancialBudget } from "./pricing.js";
@@ -654,6 +654,9 @@ app.get<{ Params: { homeId: string } }>("/api/v1/homes/:homeId/transactions", as
 app.get<{ Params: { homeId: string } }>("/api/v1/homes/:homeId/opened-consumables", async request => listOpenedConsumables(db,request.params.homeId));
 app.post<{ Params: { homeId: string; openedId: string }; Body: unknown }>("/api/v1/homes/:homeId/opened-consumables/:openedId/exhaust", async request =>
   exhaustOpenedConsumable(db,request.params.homeId,{...(request.body&&typeof request.body==="object"?request.body:{}),id:request.params.openedId}),
+);
+app.post<{ Params: { homeId: string; openedId: string }; Body: unknown }>("/api/v1/homes/:homeId/opened-consumables/:openedId/cancel", async request =>
+  cancelOpenedConsumable(db,request.params.homeId,{...(request.body&&typeof request.body==="object"?request.body:{}),id:request.params.openedId}),
 );
 app.get<{Params:{homeId:string}}>("/api/v1/homes/:homeId/stock/operations",async request=>listWorkflowOperations(db,request.params.homeId));
 app.post<{Params:{homeId:string;id:string}}>("/api/v1/homes/:homeId/stock/operations/:id/undo",async request=>undoWorkflowOperation(db,request.params.homeId,request.params.id));

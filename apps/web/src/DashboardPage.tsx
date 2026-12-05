@@ -38,6 +38,7 @@ type DashboardPageProps = {
   openedConsumables: OpenedConsumable[];
   exhaustOpened: (opened: OpenedConsumable) => void;
   moveOpened: (opened: OpenedConsumable) => void;
+  cancelOpened?: (opened: OpenedConsumable) => void;
   busy: boolean;
   categorySummary: (Category & { count: number; depth: number })[];
   locationSummary: (Location & { count: number; depth: number })[];
@@ -61,6 +62,7 @@ export function DashboardPage({
   openedConsumables,
   exhaustOpened,
   moveOpened,
+  cancelOpened,
   busy,
   categorySummary,
   locationSummary,
@@ -273,6 +275,7 @@ export function DashboardPage({
                       <div className="row-actions">
                         <button type="button" className="text-button" disabled={busy} onClick={() => moveOpened(opened)}>{t("移动")}</button>
                         <button type="button" className="text-button" disabled={busy} onClick={() => exhaustOpened(opened)}>{t("用尽")}</button>
+                        {cancelOpened && <button type="button" className="text-button" disabled={busy} onClick={() => cancelOpened(opened)}>{t("撤销开封")}</button>}
                       </div>
                     </div>
                   );

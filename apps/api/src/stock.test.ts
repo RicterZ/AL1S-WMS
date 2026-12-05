@@ -5,7 +5,7 @@ import { openDatabase, seedShoppingChannels } from "@al1s-wms/db";
 import { buildApp } from "./app.js";
 import { getHomeOverview, listBatches, listItems, listTransactions } from "./queries.js";
 import { receiveShopping, saveShopping } from "./shopping.js";
-import { exhaustOpenedConsumable, InventoryError, listOpenedConsumables, reconcileStock, recordStock, stockAt } from "./stock.js";
+import { cancelOpenedConsumable, exhaustOpenedConsumable, InventoryError, listOpenedConsumables, reconcileStock, recordStock, stockAt } from "./stock.js";
 
 function fixture() {
   const db = openDatabase(":memory:");
@@ -139,6 +139,22 @@ test("long-term consumables open before they are exhausted", () => {
   const exhausted=exhaustOpenedConsumable(db,homeId,{id:record.id,idempotencyKey:"long-term-exhaust"});
   assert.equal(exhausted.afterQuantity,1);
   assert.equal(listOpenedConsumables(db,homeId).length,0);
+  db.close();
+});
+
+test("cancelling an opening restores unopened stock without changing balance", () => {
+  const {db,homeId,itemId,locationId}=fixture();
+  db.prepare("UPDATE items SET consumption_type='long_term_consumable' WHERE id=?").run(itemId);
+  recordStock(db,homeId,"receipt",{itemId,locationId,quantity:1,idempotencyKey:"cancel-receipt"});
+  recordStock(db,homeId,"issue",{itemId,locationId,quantity:1,idempotencyKey:"cancel-open"});
+  const record=listOpenedConsumables(db,homeId)[0]!;
+  const cancelled=cancelOpenedConsumable(db,homeId,{id:record.id,idempotencyKey:"cancel-opened"});
+  assert.equal(cancelled.action,"cancelled");
+  assert.deepEqual(cancelOpenedConsumable(db,homeId,{id:record.id,idempotencyKey:"cancel-opened"}),cancelled);
+  assert.equal(listOpenedConsumables(db,homeId).length,0);
+  assert.equal(stockAt(db,homeId,itemId,locationId),1);
+  assert.equal(recordStock(db,homeId,"issue",{itemId,locationId,quantity:1,idempotencyKey:"cancel-reopen"}).action,"opened");
+  assert.throws(()=>cancelOpenedConsumable(db,homeId,{id:record.id,idempotencyKey:"cancel-missing"}),error=>error instanceof InventoryError&&error.code==="OPENED_CONSUMABLE_NOT_FOUND");
   db.close();
 });
 

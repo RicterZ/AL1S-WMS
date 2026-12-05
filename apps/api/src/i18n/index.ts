@@ -97,6 +97,7 @@ const messages = {
     "reason.stocktakeGain": "盘点盘盈",
     "reason.stocktakeLoss": "盘点盘亏",
     "reason.openLongTermConsumable": "开封长期消耗品",
+    "reason.cancelOpenLongTermConsumable": "撤销开封",
   },
   "en-US": {
     "error.operationNotFound": "Operation not found",
@@ -191,6 +192,7 @@ const messages = {
     "reason.stocktakeGain": "Stocktake gain",
     "reason.stocktakeLoss": "Stocktake loss",
     "reason.openLongTermConsumable": "Opened long-term consumable",
+    "reason.cancelOpenLongTermConsumable": "Cancelled opening",
   },
 } as const;
 
