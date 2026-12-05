@@ -825,4 +825,8 @@ export const enUS = {
   "请选择 JPEG、PNG 或 WebP 图片。": "Choose JPEG, PNG or WebP images.",
   "正在保存照片…": "Saving photos…",
   "照片修改会立即保存，无需保存批次。": "Photo changes are saved immediately, separately from batch details.",
+  开封批次: "Batch to open",
+  批次地点: "Batch location",
+  暂无可领用库存: "No available stock to issue",
+  暂无可开封库存: "No unopened stock available",
 } as const satisfies Record<keyof typeof zhCN, string>;
