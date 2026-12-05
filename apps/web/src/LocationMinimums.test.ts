@@ -71,11 +71,11 @@ test("English item settings use translated labels", async () => {
   await i18n.changeLanguage("en-US");
   try {
     const form = renderToStaticMarkup(createElement(ItemLocationMinimums, {
-      homeId: "home", item: { id: "tea", baseUnit: "瓶" }, locations: [], rows: [tea], onSaved: () => {}, onTransfer: () => {},
+      homeId: "home", item: { id: "tea", baseUnit: "瓶" }, locations: [{ id: "living", name: "客厅", parentId: null }] as never, rows: [tea], onSaved: () => {}, onTransfer: () => {},
     }));
     assert.match(form, /Stock by location/);
-    assert.match(form, /Choose…/);
-    assert.match(form, />Save<\/button>/);
+    assert.match(form, />Add par level<\/button>/);
+    assert.match(form, />Move stock<\/button>/);
     assert.match(form, />Remove<\/button>/);
   } finally {
     await i18n.changeLanguage("zh-CN");

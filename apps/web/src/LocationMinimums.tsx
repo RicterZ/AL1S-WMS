@@ -1,6 +1,7 @@
 import { hierarchyOptions } from "./HierarchyOptions.js";
 import { flattenHierarchy } from "./hierarchy.js";
 import { useRef, useState, type FormEvent } from "react";
+import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { apiFetch } from "./i18n/apiFetch.js";
 import { displayUnit } from "./i18n/index.js";
@@ -63,14 +64,14 @@ export function LocationMinimumRows({ rows, busy, onEdit, onRemove, onTransfer }
     <td>{row.locationName}</td>
     <td>{row.quantity} {displayUnit(row.baseUnit)}</td>
     <td>{row.minimumQuantity} {displayUnit(row.baseUnit)}</td>
-    <td>{row.shortage > 0 ? <>
-      <strong>{t("本位置缺少 {{quantity}}", { quantity: `${row.shortage} ${displayUnit(row.baseUnit)}` })}</strong>
-      <p className="muted">{t("其他位置共 {{quantity}}", { quantity: `${row.availableElsewhere} ${displayUnit(row.baseUnit)}` })}</p>
-    </> : t("充足")}</td>
-    <td className="location-minimum-actions"><button type="button" className="text-button" disabled={busy} onClick={() => onEdit(row)}>{t("编辑")}</button>{" "}
-      <button type="button" className="text-button" disabled={busy} onClick={() => onRemove(row)}>{t("移除")}</button>{" "}
+    <td>{row.shortage > 0
+      ? <span className="location-shortage" title={t("其他位置共 {{quantity}}", { quantity: `${row.availableElsewhere} ${displayUnit(row.baseUnit)}` })}>{t("本位置缺少 {{quantity}}", { quantity: `${row.shortage} ${displayUnit(row.baseUnit)}` })}</span>
+      : <span className="muted">{t("充足")}</span>}</td>
+    <td><div className="row-actions">
       {canTransfer(row) && <button type="button" className="text-button" disabled={busy} onClick={() => onTransfer(row)}>{t("移动库存")}</button>}
-    </td>
+      <button type="button" className="text-button" disabled={busy} onClick={() => onEdit(row)}>{t("编辑")}</button>
+      <button type="button" className="text-button" disabled={busy} onClick={() => onRemove(row)}>{t("移除")}</button>
+    </div></td>
   </tr>)}</tbody></table></div>;
 }
 
@@ -83,15 +84,13 @@ export function ItemLocationMinimums({ homeId, item, locations, rows, onSaved, o
   onTransfer: (row: LocationMinimum) => void;
 }) {
   const { t } = useTranslation();
-  const [locationId, setLocationId] = useState("");
-  const [minimum, setMinimum] = useState("1");
+  const [editing, setEditing] = useState<{ locationId: string; minimum: string; existing: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const saving = useRef(false);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   async function save(ruleLocationId: string, minimumQuantity: number) {
-    if (saving.current) return;
+    if (saving.current) return false;
     saving.current = true;
     setBusy(true);
     setError("");
@@ -101,39 +100,44 @@ export function ItemLocationMinimums({ homeId, item, locations, rows, onSaved, o
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ minimumQuantity }),
       }));
-      setLocationId("");
-      setMinimum("1");
       onSaved();
+      return true;
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason));
+      return false;
     } finally {
       saving.current = false;
       setBusy(false);
     }
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void save(locationId, Number(minimum));
+    if (editing && await save(editing.locationId, Number(editing.minimum))) setEditing(null);
   }
 
-  return <section className="panel location-minimums">
+  const configured = new Set(rows.map(row => row.locationId));
+  return <section className="panel item-detail-table location-minimums">
     <div className="panel-head"><div>
       <h2>{t("按位置常备")}</h2>
       <p className="muted">{t("某个位置低于常备量时提醒从其他位置调拨；不影响采购，采购按家庭总库存判断。")}</p>
-    </div></div>
-    {rows.length > 0 && <LocationMinimumRows rows={rows} busy={busy} onTransfer={onTransfer}
-      onEdit={row => { setLocationId(row.locationId); setMinimum(String(row.minimumQuantity)); inputRef.current?.focus(); }}
-      onRemove={row => { void save(row.locationId, 0); }} />}
-    <form onSubmit={submit}>
-      <fieldset className="form-row" disabled={busy || locations.length === 0}>
-        <label>{t("存放地点")}<select required value={locationId} onChange={event => setLocationId(event.target.value)}>
-          <option value="">{t("请选择")}</option>{hierarchyOptions(flattenHierarchy(locations))}
+    </div>{locations.length > 0 && <button type="button" className="text-button" disabled={busy} onClick={() => { setError(""); setEditing({ locationId: "", minimum: "1", existing: false }); }}>{t("添加常备")}</button>}</div>
+    {error && !editing && <p role="alert" className="setup-error">{error}</p>}
+    {rows.length > 0
+      ? <LocationMinimumRows rows={rows} busy={busy} onTransfer={onTransfer}
+          onEdit={row => { setError(""); setEditing({ locationId: row.locationId, minimum: String(row.minimumQuantity), existing: true }); }}
+          onRemove={row => { void save(row.locationId, 0); }} />
+      : <p className="empty">{t("尚未设置按位置常备")}</p>}
+    {editing && <div className="modal-backdrop" onMouseDown={event => event.target === event.currentTarget && !busy && setEditing(null)}>
+      <form className="modal" onSubmit={submit}>
+        <div className="modal-head"><div><h2>{t(editing.existing ? "编辑常备" : "添加常备")}</h2><p className="muted">{t("低于常备量时提醒从其他位置调拨")}</p></div><button type="button" className="close" aria-label={t("关闭")} disabled={busy} onClick={() => setEditing(null)}><X size={18} strokeWidth={1.8} /></button></div>
+        <label>{t("存放地点")}<select required disabled={editing.existing} value={editing.locationId} onChange={event => setEditing({ ...editing, locationId: event.target.value })}>
+          <option value="">{t("请选择")}</option>{hierarchyOptions(flattenHierarchy(locations).filter(row => editing.existing || !configured.has(row.id)))}
         </select></label>
-        <label>{t("位置最低量")} ({displayUnit(item.baseUnit)})<input ref={inputRef} type="number" min="0" step="0.01" required value={minimum} onChange={event => setMinimum(event.target.value)} /></label>
-        <button type="submit" className="secondary" disabled={busy}>{busy ? t("处理中…") : t("保存")}</button>
-      </fieldset>
-    </form>
-    {error && <p role="alert" className="setup-error">{error}</p>}
+        <label>{t("位置最低量")} ({displayUnit(item.baseUnit)})<input type="number" min="0.01" step="0.01" required autoFocus value={editing.minimum} onChange={event => setEditing({ ...editing, minimum: event.target.value })} /></label>
+        {error && <p role="alert" className="setup-error">{error}</p>}
+        <button type="submit" className="primary full" disabled={busy}>{busy ? t("处理中…") : t("保存")}</button>
+      </form>
+    </div>}
   </section>;
 }
