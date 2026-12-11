@@ -708,6 +708,7 @@ export function App() {
     setBusy(false);
     if (response.ok) {
       setStockAction(null);
+      setBatchRevision((value) => value + 1);
       load();
     } else setNotice(t("操作失败，可能是库存不足"));
   }
@@ -1491,7 +1492,7 @@ export function App() {
         </div>
       </header>
       <main>
-        {itemDetailId&&<ItemDetail homeId={getHomeId()} item={items.find(item=>item.id===itemDetailId)??{id:itemDetailId,name:t("物资"),sku:"",category:t("未分类"),baseUnit:t("个"),reorderPoint:0,reorderQuantity:0}} currency={financialSummary?.currency??"CNY"} onToggleReplenishment={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)void toggleReplenishment(item);}} busy={busy} batchRevision={batchRevision} onExhaustOpened={opened=>{const row=openedConsumables.find(current=>current.id===opened.id);if(row)setExhaustTarget(row);}} onMoveOpened={opened=>{const row=openedConsumables.find(current=>current.id===opened.id);if(row)moveOpened(row);}} onCancelOpened={opened=>{const row=openedConsumables.find(current=>current.id===opened.id);if(row)void cancelOpened(row);}} locations={locations} locationMinimums={locationMinimums.filter(row=>row.itemId===itemDetailId)} onLocationMinimumSaved={()=>setLocationMinimumRevision(value=>value+1)} onLocationTransfer={openLocationTransfer} onBack={closeItemDetail} onEdit={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)setDetailItem(item);}} onIssue={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)openStockAction("issue",item);}} onEditBatch={batchId=>{const item=items.find(current=>current.id===itemDetailId);if(item){setInitialBatchId(batchId);setBatchItem(item);}}} onMove={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)openTransfer(item);}} onManageBatches={()=>{const item=items.find(current=>current.id===itemDetailId);if(item){setInitialBatchId(null);setBatchItem(item);}}} onMoveBatch={(batch,location)=>{const item=items.find(current=>current.id===itemDetailId);if(item)openBatchTransfer(item,batch,location);}}/>}
+        {itemDetailId&&<ItemDetail homeId={getHomeId()} item={items.find(item=>item.id===itemDetailId)??{id:itemDetailId,name:t("物资"),sku:"",category:t("未分类"),baseUnit:t("个"),reorderPoint:0,reorderQuantity:0}} currency={financialSummary?.currency??"CNY"} onToggleReplenishment={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)void toggleReplenishment(item);}} busy={busy} batchRevision={batchRevision} onExhaustOpened={opened=>{const row=openedConsumables.find(current=>current.id===opened.id);if(row)setExhaustTarget(row);}} onMoveOpened={opened=>{const row=openedConsumables.find(current=>current.id===opened.id);if(row)moveOpened(row);}} onCancelOpened={opened=>{const row=openedConsumables.find(current=>current.id===opened.id);if(row)void cancelOpened(row);}} locations={locations} locationMinimums={locationMinimums.filter(row=>row.itemId===itemDetailId)} onLocationMinimumSaved={()=>setLocationMinimumRevision(value=>value+1)} onLocationTransfer={openLocationTransfer} onBack={closeItemDetail} onEdit={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)setDetailItem(item);}} onIssue={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)openStockAction("issue",item);}} onReceive={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)openStockAction("receipt",item);}} onEditBatch={batchId=>{const item=items.find(current=>current.id===itemDetailId);if(item){setInitialBatchId(batchId);setBatchItem(item);}}} onMove={()=>{const item=items.find(current=>current.id===itemDetailId);if(item)openTransfer(item);}} onManageBatches={()=>{const item=items.find(current=>current.id===itemDetailId);if(item){setInitialBatchId(null);setBatchItem(item);}}} onMoveBatch={(batch,location)=>{const item=items.find(current=>current.id===itemDetailId);if(item)openBatchTransfer(item,batch,location);}}/>}
         <div className="page-content" hidden={Boolean(itemDetailId)}>
         <section className="welcome">
           <div>
@@ -1532,13 +1533,13 @@ export function App() {
           )}
           {activePage === "home" && (
             <div className="dashboard-actions" aria-label={t("快捷操作")}>
-              <button type="button" onClick={() => openItemForm()}>
-                <Plus size={16} />
-                {t("添加物资")}
-              </button>
               <button type="button" onClick={() => setShowHomeIssuePicker(true)}>
                 <CircleMinus size={16} />
                 {t("领用")}
+              </button>
+              <button type="button" onClick={() => openItemForm()}>
+                <Plus size={16} />
+                {t("添加")}
               </button>
               <button type="button" onClick={() => navigate("count")}>
                 <Check size={16} />

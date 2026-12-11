@@ -210,3 +210,44 @@ test("saved automatic purchase plans can be deleted while live suggestions canno
     assert.equal(/class="danger-action"/.test(html),deletable);
   }
 });
+
+test("item detail header exposes both issue and receipt actions", async () => {
+  const { registerHooks } = await import("node:module");
+  registerHooks({
+    load(url, context, nextLoad) {
+      if (url.endsWith(".css")) {
+        return { format: "module", source: "", shortCircuit: true };
+      }
+      return nextLoad(url, context);
+    },
+  });
+  const { ItemDetail } = await import("./ItemDetail.js");
+  const noop = () => {};
+  const html = renderToStaticMarkup(
+    createElement(ItemDetail, {
+      homeId: "home-1",
+      item: {
+        id: "item-1",
+        name: "牛奶",
+        sku: "MILK-1",
+        category: "食品",
+        baseUnit: "瓶",
+        reorderPoint: 2,
+        reorderQuantity: 4,
+      },
+      currency: "CNY",
+      onBack: noop,
+      onEdit: noop,
+      onIssue: noop,
+      onReceive: noop,
+      onEditBatch: noop,
+      onMove: noop,
+    }),
+  );
+  const actionsMatch = html.match(/<div class="item-detail-actions">([\s\S]*?)<\/div>/);
+  assert.ok(actionsMatch);
+  const actions = actionsMatch[1];
+  const issueIndex = actions.indexOf("领用");
+  const receiveIndex = actions.indexOf("入库");
+  assert.ok(issueIndex >= 0 && receiveIndex > issueIndex);
+});
