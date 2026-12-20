@@ -1,6 +1,6 @@
 import type { FastifyReply } from "fastify";
 
-export const supportedLocales = ["zh-CN", "en-US"] as const;
+export const supportedLocales = ["zh-CN", "en-US", "ru-RU"] as const;
 export type Locale = (typeof supportedLocales)[number];
 
 const messages = {
@@ -194,6 +194,101 @@ const messages = {
     "reason.openLongTermConsumable": "Opened long-term consumable",
     "reason.cancelOpenLongTermConsumable": "Cancelled opening",
   },
+  "ru-RU": {
+    "error.operationNotFound": "Операция не найдена",
+    "error.undoHasDependencies": "Связанные записи о запасах, партии или закупках изменились; прежде чем отменять, проверьте последующие операции.",
+    "error.stocktakeStale": "Запасы изменились во время инвентаризации; перезагрузите данные и сверьте количество.",
+    "error.stocktakeOpened": "Учтённое количество меньше открытого; сначала обработайте открытые записи.",
+    "reason.undoOperation": "Отмена складской операции (сторно)",
+    "reason.reversedOperation": "Отменённая складская операция",
+
+    "error.childBudgetExceedsParent": "Сумма бюджетов подкатегорий превышает бюджет категории «{category}»",
+    "error.validation": "Некорректные параметры запроса",
+    "error.internal": "Операция не выполнена. Повторите попытку позже",
+    "error.photoInvalid": "Выберите корректное изображение JPEG, PNG или WebP (до 10 МБ и 40 мегапикселей)",
+    "error.photoLimit": "Для каждой партии можно сохранить не более 6 фотографий",
+    "error.photoNotFound": "Фотография не найдена",
+    "error.photoTooLarge": "Размер изображения не должен превышать 10 МБ",
+    "error.homeScopeOther": "Этот токен не даёт доступа к другому дому",
+    "error.homeScopeCreate": "Токен, привязанный к дому, не может создать другой дом",
+    "error.tokenScopeRequired": "Выберите дом, которым управляет токен",
+    "error.selectedHomeNotFound": "Выбранный дом не существует",
+    "error.invalidNewPassword": "Новый пароль должен содержать не менее 8 символов",
+    "error.invalidCurrentPassword": "Текущий пароль неверен",
+    "error.passwordUnchanged": "Новый пароль должен отличаться от текущего",
+    "error.invalidCredentials": "Неверное имя пользователя или пароль",
+    "error.setupInvalid": "Учётная запись, пароль, название дома и хотя бы одно место обязательны для заполнения",
+    "error.homeFields": "Укажите название дома и выберите иконку",
+    "error.homeNotFound": "Дом не найден",
+    "error.categoryNameRequired": "Название категории обязательно",
+    "error.locationNameRequired": "Название места обязательно",
+    "error.barcodeExists": "Этот штрихкод уже связан с другим товаром",
+    "error.unitHasHistory": "Единицу измерения нельзя изменить после того, как появилась история запасов",
+    "error.locationHasStock": "В месте ещё есть запасы — его нельзя очистить; выберите новое место",
+    "error.batchNotFound": "Партия не найдена",
+    "error.initialLocationRequired": "При указании начального запаса необходимо выбрать место",
+    "error.shoppingChannelExists": "Канал закупки уже существует",
+    "error.invalidDates": "Срок годности не может быть раньше даты производства",
+    "error.itemNotFoundOrDeleted": "Товар не найден или удалён",
+    "error.locationNotInHome": "Место не найдено или не принадлежит этому дому",
+    "error.insufficientStock": "Недостаточно запасов в этом месте; доступно: {available}",
+    "error.insufficientBatchStock": "Недостаточно запасов в указанной партии в этом месте; доступно: {available}",
+    "error.insufficientUnopenedStock": "Недостаточно нераспечатанных запасов; доступно: {available}",
+    "error.openedConsumableNotFound": "Открытый расходник не найден",
+    "error.openedConsumableQuantity": "Израсходованное количество превышает открытое",
+    "error.idempotencyConflict": "Этот ключ операции уже использован с другими параметрами; укажите новый ключ",
+    "error.receiptExistingBatch": "Каждое поступление создаёт новую партию; существующую партию указать нельзя",
+    "error.issueBatchDates": "При списании нельзя изменять даты партии",
+    "error.sameLocation": "Места отправки и получения не должны совпадать",
+    "error.reconcileGainBatch": "Излишек по инвентаризации создаёт новую партию; существующую партию указать нельзя",
+    "error.reconcileLossDates": "При недостаче по инвентаризации нельзя изменять даты партии",
+    "error.shoppingItemNotFound": "Позиция закупки не найдена",
+    "error.shoppingSuggestionResolved": "Этот товар больше не требует пополнения",
+    "error.shoppingCompletedEdit": "Полученную позицию закупки нельзя редактировать",
+    "error.linkedItemNotFound": "Связанный товар не найден",
+    "error.shoppingFieldsRequired": "Для отдельной позиции закупки нужны название, единица измерения, категория и место",
+    "error.shoppingLocationInvalid": "Выберите корректное место в этом доме",
+    "error.shoppingChannelInvalid": "Выберите корректный канал закупки в этом доме",
+    "error.shoppingAlreadyReceived": "Эта позиция закупки уже получена",
+    "error.linkedItemDeleted": "Связанный товар удалён",
+    "error.shoppingLocationRequired": "Выберите место получения",
+    "error.shoppingDetailsRequired": "Сначала укажите единицу измерения и категорию позиции закупки",
+    "error.invalidBarcodeChecksum": "Неверная контрольная цифра штрихкода",
+    "error.barcodeLookupUnavailable": "Онлайн-база штрихкодов временно недоступна. Повторите попытку позже",
+    "error.deleteNotFound": "Объект не найден или уже удалён",
+    "error.deleteParentMissing": "Родительский узел не существует; сначала измените иерархию",
+    "error.deleteNameConflict": "У родителя есть узел с тем же именем; переименуйте его перед удалением",
+    "error.invalidApiToken": "Недействительный API-токен",
+    "error.unauthenticated": "Требуется авторизация",
+    "error.invalidTokenName": "Недопустимое имя токена",
+    "error.tokenNotFound": "Токен не найден",
+    "error.setupComplete": "Настройка уже выполнена",
+    "error.itemNotFound": "Товар не найден",
+    "error.parentCategoryNotFound": "Родительская категория не найдена",
+    "error.categoryExists": "Категория уже существует",
+    "error.categoryNotFound": "Категория не найдена",
+    "error.categoryCycle": "Иерархия категорий не должна содержать цикл",
+    "error.parentLocationNotFound": "Родительское место не найдено",
+    "error.locationExists": "Место уже существует",
+    "error.locationNotFound": "Место не найдено",
+    "error.locationCycle": "Иерархия мест не должна содержать цикл",
+    "error.notFound": "Ресурс не найден",
+    "error.shoppingChannelNotFound": "Канал закупки не найден",
+    "error.currencyHasHistory": "Валюту по умолчанию нельзя изменить после того, как появилась история закупочных цен",
+    "action.expired": "Партия {itemName} истекла {expiryDate}",
+    "action.expiring": "Партия {itemName} истекает {expiryDate}",
+    "action.buyPending": "Купить {name} {quantity} {unit}",
+    "action.replenish": "Пополнить {name} на {quantity} {unit}",
+    "reason.initialStock": "Начальный запас",
+    "reason.purchaseReceipt": "Поступление по закупке",
+    "reason.newBatch": "Поступление новой партии",
+    "reason.specifiedBatchIssue": "Списание указанной партии",
+    "reason.fefoIssue": "Списание по сроку годности (FEFO)",
+    "reason.stocktakeGain": "Излишек по инвентаризации",
+    "reason.stocktakeLoss": "Недостача по инвентаризации",
+    "reason.openLongTermConsumable": "Открытие долгосрочного расходника",
+    "reason.cancelOpenLongTermConsumable": "Отмена открытия",
+  },
 } as const;
 
 export type TranslationKey = keyof (typeof messages)["zh-CN"];
@@ -201,6 +296,7 @@ type TranslationParams = {
   "error.insufficientStock": { available: number };
   "error.insufficientBatchStock": { available: number };
   "error.insufficientUnopenedStock": { available: number };
+  "error.childBudgetExceedsParent": { category: unknown };
   "action.expired": { itemName: unknown; expiryDate: unknown };
   "action.expiring": { itemName: unknown; expiryDate: unknown };
   "action.buyPending": { name: unknown; quantity: unknown; unit: unknown };
@@ -229,9 +325,11 @@ export function parseAcceptLanguage(header: unknown): Locale {
     const language = parts[0].toLowerCase();
     const locale = language === "en" || language.startsWith("en-")
       ? "en-US"
-      : language === "zh" || language.startsWith("zh-")
-        ? "zh-CN"
-        : undefined;
+      : language === "ru" || language.startsWith("ru-")
+        ? "ru-RU"
+        : language === "zh" || language.startsWith("zh-")
+          ? "zh-CN"
+          : undefined;
     if (locale) choices.push({ locale, q, index });
   }
   choices.sort((a, b) => b.q - a.q || a.index - b.index);
@@ -311,6 +409,37 @@ const units = {
     其他: "other",
     件: "piece(s)",
   },
+  "ru-RU": {
+    个: "шт",
+    瓶: "бут",
+    盒: "уп",
+    包: "пак",
+    箱: "кор",
+    袋: "меш",
+    罐: "бан",
+    桶: "вед",
+    卷: "рул",
+    支: "шт",
+    根: "шт",
+    条: "шт",
+    片: "ломт",
+    张: "л",
+    块: "шт",
+    颗: "шт",
+    把: "пуч",
+    双: "пар",
+    套: "компл",
+    份: "порц",
+    克: "г",
+    市斤: "500г",
+    千克: "кг",
+    毫升: "мл",
+    升: "л",
+    厘米: "см",
+    米: "м",
+    其他: "другое",
+    件: "шт",
+  },
 } as const;
 
 export function displayUnit(locale: Locale, unit: unknown) {
@@ -326,16 +455,20 @@ export function translate<K extends TranslationKey>(
   return renderTranslation(locale, key, args[0] as Record<string, unknown> | undefined);
 }
 
-const legacyReasons:Record<string,TranslationKey>={
-  "初始库存":"reason.initialStock","采购入库":"reason.purchaseReceipt","入库新批次":"reason.newBatch",
-  "领用指定批次":"reason.specifiedBatchIssue","按到期顺序领用":"reason.fefoIssue",
-  "盘点盘盈":"reason.stocktakeGain","盘点盘亏":"reason.stocktakeLoss",
-  "开封长期消耗品":"reason.openLongTermConsumable",
+const legacyReasons: Record<string, TranslationKey> = {
+  "初始库存": "reason.initialStock",
+  "采购入库": "reason.purchaseReceipt",
+  "入库新批次": "reason.newBatch",
+  "领用指定批次": "reason.specifiedBatchIssue",
+  "按到期顺序领用": "reason.fefoIssue",
+  "盘点盘盈": "reason.stocktakeGain",
+  "盘点盘亏": "reason.stocktakeLoss",
+  "开封长期消耗品": "reason.openLongTermConsumable",
 };
-export function localizeReason(locale:Locale,reason:unknown) {
-  const value=String(reason??"");
-  const key=(value.startsWith("reason.")?value:legacyReasons[value]) as TranslationKey|undefined;
-  return key&&key in messages[locale]?renderTranslation(locale,key):value;
+export function localizeReason(locale: Locale, reason: unknown) {
+  const value = String(reason ?? "");
+  const key = (value.startsWith("reason.") ? value : legacyReasons[value]) as TranslationKey | undefined;
+  return key && key in messages[locale] ? renderTranslation(locale, key) : value;
 }
 
 type ErrorBody = { code?: string; message?: string; details?: unknown };
@@ -366,7 +499,7 @@ export function sendCodeError<K extends TranslationKey>(
 ) {
   return sendError(reply, locale, status, {
     code,
-    ...(locale === "en-US" ? { key } : {}),
+    ...(locale === "en-US" || locale === "ru-RU" ? { key } : {}),
     details,
   });
 }
