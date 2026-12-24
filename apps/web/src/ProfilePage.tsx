@@ -238,7 +238,7 @@ export function ProfileHomeSettings({
                   void updateHomeCurrency(home, event.target.value)
                 }
               >
-                {["CNY", "USD", "EUR", "JPY", "GBP", "HKD"].map((currency) => (
+                {["CNY", "USD", "EUR", "JPY", "GBP", "HKD", "RUB"].map((currency) => (
                   <option key={currency} value={currency}>
                     {currency}
                   </option>
@@ -340,7 +340,7 @@ export function ProfileHomeSettings({
               name="defaultCurrency"
               defaultValue={editingHome.defaultCurrency || "CNY"}
             >
-              {["CNY", "USD", "EUR", "JPY", "GBP", "HKD"].map((currency) => (
+              {["CNY", "USD", "EUR", "JPY", "GBP", "HKD", "RUB"].map((currency) => (
                 <option key={currency} value={currency}>
                   {currency}
                 </option>
