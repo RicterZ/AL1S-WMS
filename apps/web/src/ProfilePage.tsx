@@ -95,6 +95,7 @@ export function ProfileUserSettings({
               >
                 <option value="zh-CN">{t("简体中文")}</option>
                 <option value="en-US">{t("English")}</option>
+                <option value="ru-RU">{t("Русский")}</option>
               </select>
               <ChevronDown size={16} aria-hidden="true" />
             </span>
@@ -237,7 +238,7 @@ export function ProfileHomeSettings({
                   void updateHomeCurrency(home, event.target.value)
                 }
               >
-                {["CNY", "USD", "EUR", "JPY", "GBP", "HKD"].map((currency) => (
+                {["CNY", "USD", "EUR", "JPY", "GBP", "HKD", "RUB"].map((currency) => (
                   <option key={currency} value={currency}>
                     {currency}
                   </option>
@@ -339,7 +340,7 @@ export function ProfileHomeSettings({
               name="defaultCurrency"
               defaultValue={editingHome.defaultCurrency || "CNY"}
             >
-              {["CNY", "USD", "EUR", "JPY", "GBP", "HKD"].map((currency) => (
+              {["CNY", "USD", "EUR", "JPY", "GBP", "HKD", "RUB"].map((currency) => (
                 <option key={currency} value={currency}>
                   {currency}
                 </option>

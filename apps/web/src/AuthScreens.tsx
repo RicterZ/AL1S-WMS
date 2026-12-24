@@ -117,6 +117,7 @@ export function Setup({
               >
                 <option value="CNY">{t("人民币（CNY）")}</option>
                 <option value="USD">{t("美元（USD）")}</option>
+                <option value="RUB">{t("俄罗斯卢布（RUB）")}</option>
               </select>
             </label>
           </div>
