@@ -95,6 +95,7 @@ export function ProfileUserSettings({
               >
                 <option value="zh-CN">{t("简体中文")}</option>
                 <option value="en-US">{t("English")}</option>
+                <option value="ru-RU">{t("Русский")}</option>
               </select>
               <ChevronDown size={16} aria-hidden="true" />
             </span>
