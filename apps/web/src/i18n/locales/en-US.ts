@@ -50,6 +50,7 @@ export const enUS = {
   界面语言: "Interface language",
   简体中文: "Simplified Chinese",
   English: "English",
+  Русский: "Russian",
   无法打开摄像头: "Unable to open camera",
   扫描商品条码: "Scan product barcode",
   将条码放入取景框内: "Place the barcode inside the frame",
