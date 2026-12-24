@@ -91,6 +91,7 @@ export const enUS = {
   默认货币: "Default currency",
   "人民币（CNY）": "Chinese yuan (CNY)",
   "美元（USD）": "US dollar (USD)",
+  "俄罗斯卢布（RUB）": "Russian Ruble (RUB)",
   整理空间: "Organize your space",
   先添加几个存放地点: "Add a few storage locations",
   "之后可以继续增加。地点帮助你知道物资放在哪里。":
